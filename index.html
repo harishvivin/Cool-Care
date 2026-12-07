@@ -249,10 +249,10 @@
                 Next Service Due
               </label>
               <select id="next-service-interval" class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
+                <option value="0" selected>No Reminder</option>
                 <option value="4">4 Months (Recommended)</option>
                 <option value="6">6 Months</option>
                 <option value="12">12 Months</option>
-                <option value="0">No Reminder</option>
               </select>
             </div>
           </div>
@@ -766,7 +766,7 @@
       setSelectOrOther(acBrandEl, acBrandOtherEl, "");
       setSelectOrOther(acTonnageEl, acTonnageOtherEl, "");
       paymentStatusEl.value = "Paid";
-      nextIntervalEl.value = "4";
+      nextIntervalEl.value = "0";
       items = [{ description: "", isCustom: false, qty: 1, price: "" }];
       renderFormItems();
       renderPreview();
