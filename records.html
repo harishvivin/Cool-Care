@@ -75,7 +75,7 @@
               &#x1F4CB; <span class="hidden sm:inline">Service Records</span><span class="sm:hidden">Records</span>
             </a>
           </nav>
-          <div id="sync-pill" class="hidden sm:flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 border border-white/15 ml-1">
+          <div id="sync-pill" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 border border-white/15 ml-1">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot flex-shrink-0"></span>
             <span id="sync-label" class="text-xs font-medium text-white/80">Live</span>
           </div>
@@ -116,24 +116,30 @@
           </svg>
         </div>
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-800">Service Records</h2>
-          <p id="record-count" class="text-xs text-slate-400">Loading...</p>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">Service Records</h2>
+            <span id="mob-sync-badge" class="md:hidden inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5 text-[11px] font-semibold">
+              <span id="mob-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>
+              <span id="mob-sync-label">Live</span>
+            </span>
+          </div>
+          <p id="record-count" class="text-xs text-slate-500">Loading...</p>
         </div>
       </div>
       <div class="relative flex-1 sm:max-w-xs">
         <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
-        <input id="search-input" type="search" placeholder="Search name or phone..."
+        <input id="search-input" type="search" placeholder="Search name, phone, AC, bill #..."
           class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 bg-white rounded-xl pl-10 pr-4 py-2.5 text-base sm:text-sm text-slate-900 shadow-sm placeholder-slate-400" />
       </div>
     </div>
 
     <!-- Filter tabs -->
-    <div class="flex gap-2 flex-wrap">
-      <button data-filter="all"     class="filter-btn bg-blue-600 text-white shadow-md text-xs font-semibold px-3.5 py-2.5 rounded-xl">All Records</button>
-      <button data-filter="pending" class="filter-btn bg-slate-100 text-slate-600 text-xs font-semibold px-3.5 py-2.5 rounded-xl">&#x1F4B8; Pending Bills</button>
-      <button data-filter="due"     class="filter-btn bg-slate-100 text-slate-600 text-xs font-semibold px-3.5 py-2.5 rounded-xl">&#x26A0;&#xFE0F; Service Due Now</button>
+    <div class="grid grid-cols-3 sm:flex gap-2">
+      <button data-filter="all"     class="filter-btn bg-blue-600 text-white shadow-md text-xs font-semibold px-2.5 sm:px-3.5 py-2.5 rounded-xl text-center">All <span id="cnt-all" class="opacity-85">(0)</span></button>
+      <button data-filter="pending" class="filter-btn bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold px-2.5 sm:px-3.5 py-2.5 rounded-xl text-center">&#x1F4B8; Pending <span id="cnt-pending" class="opacity-85">(0)</span></button>
+      <button data-filter="due"     class="filter-btn bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold px-2.5 sm:px-3.5 py-2.5 rounded-xl text-center">&#x26A0;&#xFE0F; Due <span id="cnt-due" class="opacity-85">(0)</span></button>
     </div>
 
     <!-- Status notice banner (shown only if Firebase falls back to local mode) -->
@@ -179,7 +185,12 @@
     </div>
 
     <!-- Mobile cards -->
-    <div id="mobile-cards" class="flex-col gap-4"></div>
+    <div id="mobile-cards" class="flex-col gap-3.5">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-8 text-center text-slate-400 text-sm">
+        <svg class="animate-spin h-5 w-5 mx-auto mb-2.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        Loading records...
+      </div>
+    </div>
 
   </main>
 
@@ -206,14 +217,14 @@
       </div>
       <p class="text-sm text-slate-600">Are you sure you want to permanently remove this service record?</p>
       <div class="flex gap-3 pt-1">
-        <button id="modal-cancel" class="flex-1 border border-slate-200 text-slate-600 font-semibold py-2.5 rounded-xl text-sm hover:bg-slate-50 transition-colors">Cancel</button>
-        <button id="modal-confirm" class="flex-1 bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-red-700 active:scale-95 transition-all">Delete</button>
+        <button id="modal-cancel" class="flex-1 min-h-[44px] border-2 border-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-sm hover:bg-slate-50 transition-colors">Cancel</button>
+        <button id="modal-confirm" class="flex-1 min-h-[44px] bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-red-700 active:scale-95 transition-all">Delete</button>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2 bg-emerald-500 text-white opacity-0 translate-y-4 pointer-events-none">
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] text-center px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center justify-center gap-2 bg-emerald-500 text-white opacity-0 translate-y-4 pointer-events-none">
     <span id="toast-msg"></span>
   </div>
 
@@ -285,8 +296,14 @@
     const statRevenue  = document.getElementById("stat-revenue");
     const syncDot      = document.getElementById("sync-dot");
     const syncLabel    = document.getElementById("sync-label");
+    const mobSyncBadge = document.getElementById("mob-sync-badge");
+    const mobSyncDot   = document.getElementById("mob-sync-dot");
+    const mobSyncLabel = document.getElementById("mob-sync-label");
     const syncBanner   = document.getElementById("sync-banner");
     const syncBannerMsg= document.getElementById("sync-banner-msg");
+    const cntAll       = document.getElementById("cnt-all");
+    const cntPending   = document.getElementById("cnt-pending");
+    const cntDue       = document.getElementById("cnt-due");
 
     function readStorageList(key) {
       try {
@@ -311,10 +328,16 @@
       if (isLive) {
         syncDot.className = "w-2 h-2 rounded-full bg-emerald-400 pulse-dot flex-shrink-0";
         syncLabel.textContent = "Live";
+        mobSyncBadge.className = "md:hidden inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5 text-[11px] font-semibold";
+        mobSyncDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot";
+        mobSyncLabel.textContent = "Live";
         syncBanner.classList.add("hidden");
       } else {
         syncDot.className = "w-2 h-2 rounded-full bg-amber-400 flex-shrink-0";
         syncLabel.textContent = "Local Mode";
+        mobSyncBadge.className = "md:hidden inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full px-2 py-0.5 text-[11px] font-semibold";
+        mobSyncDot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
+        mobSyncLabel.textContent = "Local";
         if (detailMsg) {
           syncBannerMsg.textContent = detailMsg;
           syncBanner.classList.remove("hidden");
@@ -327,7 +350,7 @@
     function showToast(msg, type="success") {
       toastMsg.textContent = msg;
       const colors = { success:"bg-emerald-500 text-white", error:"bg-red-500 text-white", info:"bg-blue-600 text-white" };
-      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2 ${colors[type]||colors.success} transition-all duration-300`;
+      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] text-center px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center justify-center gap-2 ${colors[type]||colors.success} transition-all duration-300`;
       toast.classList.remove("opacity-0","translate-y-4","pointer-events-none");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.add("opacity-0","translate-y-4","pointer-events-none"), 3200);
@@ -403,7 +426,7 @@
     function payBadge(rec) {
       const paid = rec.paymentStatus === "Paid";
       return `<button onclick="window.__cc_toggle('${rec.id}','${rec.paymentStatus}')"
-        class="payment-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer select-none ${paid?"bg-emerald-50 text-emerald-700 hover:bg-emerald-100":"bg-red-50 text-red-700 hover:bg-red-100"}"
+        class="payment-badge inline-flex items-center gap-1.5 min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-full text-xs font-bold sm:font-semibold cursor-pointer select-none border ${paid?"bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100":"bg-red-50 border-red-200 text-red-700 hover:bg-red-100"}"
         title="Click to toggle">
         <span class="w-1.5 h-1.5 rounded-full ${paid?"bg-emerald-500":"bg-red-500"}"></span>${paid?"Paid":"Pending"}
       </button>`;
@@ -417,33 +440,76 @@
         : `<span class="text-slate-600">${fmtDate(rec.nextServiceDueDate)}</span>`;
     }
 
-    function actionBtns(rec) {
+    function buildRecordLinks(rec) {
       const phone  = (rec.mobileNumber||"").replace(/\D/g,"");
       const waLink = `https://wa.me/91${phone}?text=${waText(rec.customerName, rec.nextServiceDueDate)}`;
       const parts  = (rec.acDetails || "").split(" - ").map(s => s.trim()).filter(Boolean);
       const brandVal   = rec.acBrand || parts[0] || "";
       const tonnageVal = rec.acTonnage || parts.slice(1).join(" - ") || "";
       const billUrl = `index.html?to=${encodeURIComponent(rec.customerName || "")}&phone=${encodeURIComponent(rec.mobileNumber || "")}&brand=${encodeURIComponent(brandVal)}&tonnage=${encodeURIComponent(tonnageVal)}&desc=${encodeURIComponent(rec.serviceType || "")}&price=${encodeURIComponent(rec.billAmount ?? "")}&date=${encodeURIComponent(rec.serviceDate || "")}`;
-      return `<div class="flex items-center gap-2 sm:gap-1.5">
-        <a href="${billUrl}" title="Generate Bill PDF" class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors">
+      return { phone, waLink, billUrl };
+    }
+
+    function actionBtns(rec) {
+      const { phone, waLink, billUrl } = buildRecordLinks(rec);
+      const callHtml = phone
+        ? `<a href="tel:${esc(phone)}" title="Call" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </a>`
+        : "";
+      const waHtml = phone
+        ? `<a href="${waLink}" target="_blank" rel="noopener" title="WhatsApp" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </a>`
+        : "";
+      return `<div class="flex items-center gap-1.5">
+        <a href="${billUrl}" title="Generate Bill PDF" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         </a>
-        <a href="tel:${esc(phone)}" title="Call" class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-        </a>
-        <a href="${waLink}" target="_blank" rel="noopener" title="WhatsApp" class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition-colors">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        </a>
-        <button onclick="window.__cc_delete('${rec.id}')" title="Delete" class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors">
+        ${callHtml}
+        ${waHtml}
+        <button onclick="window.__cc_delete('${rec.id}')" title="Delete" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </div>`;
+    }
+
+    function mobileActionBar(rec) {
+      const { phone, waLink, billUrl } = buildRecordLinks(rec);
+      return `<div class="grid ${phone ? "grid-cols-4" : "grid-cols-2"} gap-2 pt-1">
+        <a href="${billUrl}" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold active:scale-95 transition-transform">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Bill</span>
+        </a>
+        ${phone ? `
+          <a href="tel:${esc(phone)}" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold active:scale-95 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            <span>Call</span>
+          </a>
+          <a href="${waLink}" target="_blank" rel="noopener" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-bold active:scale-95 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        ` : ""}
+        <button onclick="window.__cc_delete('${rec.id}')" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold active:scale-95 transition-transform">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          <span>Delete</span>
         </button>
       </div>`;
     }
 
     function getFiltered() {
       let list = [...allRecords];
-      const q  = searchQuery.toLowerCase();
-      if (q) list = list.filter(r => (r.customerName||"").toLowerCase().includes(q)||(r.mobileNumber||"").includes(q));
+      const q  = searchQuery.trim().toLowerCase();
+      if (q) {
+        list = list.filter(r =>
+          (r.customerName||"").toLowerCase().includes(q) ||
+          (r.mobileNumber||"").toLowerCase().includes(q) ||
+          (r.acDetails||"").toLowerCase().includes(q) ||
+          (r.serviceType||"").toLowerCase().includes(q) ||
+          (r.billNo||"").toLowerCase().includes(q)
+        );
+      }
       if (activeFilter==="pending") list = list.filter(r => r.paymentStatus==="Pending");
       if (activeFilter==="due")     list = list.filter(r => isOverdue(r.nextServiceDueDate));
       return list;
@@ -451,9 +517,14 @@
 
     function updateStats() {
       const all = allRecords;
+      const pendingCount = all.filter(r => r.paymentStatus==="Pending").length;
+      const dueCount = all.filter(r => isOverdue(r.nextServiceDueDate)).length;
       statTotal.textContent   = all.length;
-      statPending.textContent = all.filter(r => r.paymentStatus==="Pending").length;
-      statDue.textContent     = all.filter(r => isOverdue(r.nextServiceDueDate)).length;
+      statPending.textContent = pendingCount;
+      statDue.textContent     = dueCount;
+      cntAll.textContent      = `(${all.length})`;
+      cntPending.textContent  = `(${pendingCount})`;
+      cntDue.textContent      = `(${dueCount})`;
       const rev = all.filter(r => r.paymentStatus==="Paid").reduce((s,r) => s+(Number(r.billAmount)||0), 0);
       statRevenue.textContent = fmtAmt(rev);
     }
@@ -462,7 +533,13 @@
       if (!records.length) { tbody.innerHTML=`<tr><td colspan="8" class="text-center py-14 text-slate-400 italic text-sm">No records match your filters.</td></tr>`; return; }
       tbody.innerHTML = records.map(r => `
         <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors ${isOverdue(r.nextServiceDueDate)?"row-overdue":""}">
-          <td class="py-3 px-4"><div class="font-semibold text-slate-800 text-sm">${esc(r.customerName)}</div><a href="tel:${esc(r.mobileNumber)}" class="text-xs text-blue-600 hover:underline">${esc(r.mobileNumber)}</a></td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-slate-800 text-sm">${esc(r.customerName)}</span>
+              ${r.billNo ? `<span class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">#${esc(r.billNo)}</span>` : ""}
+            </div>
+            <a href="tel:${esc(r.mobileNumber)}" class="text-xs text-blue-600 hover:underline">${esc(r.mobileNumber)}</a>
+          </td>
           <td class="py-3 px-4 text-xs text-slate-500 max-w-[160px] truncate" title="${esc(r.acDetails)}">${esc(r.acDetails||"—")}</td>
           <td class="py-3 px-4"><span class="inline-block text-xs px-2 py-1 rounded-md font-medium ${svcBadge(r.serviceType)}">${esc(r.serviceType)}</span></td>
           <td class="py-3 px-4 font-semibold text-slate-800 text-sm">${fmtAmt(r.billAmount)}</td>
@@ -476,24 +553,27 @@
     function renderMobile(records) {
       if (!records.length) { mobileCards.innerHTML=""; return; }
       mobileCards.innerHTML = records.map(r => `
-        <div class="bg-white rounded-2xl shadow-sm border ${isOverdue(r.nextServiceDueDate)?"border-l-4 border-l-red-400 border-red-100":"border-slate-100"} p-4 space-y-3">
+        <div class="bg-white rounded-2xl shadow-sm border-2 ${isOverdue(r.nextServiceDueDate)?"border-l-4 border-l-red-500 border-red-200":"border-slate-200"} p-4 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-bold text-slate-800">${esc(r.customerName)}</div>
-              <a href="tel:${esc(r.mobileNumber)}" class="text-sm text-blue-600 hover:underline">${esc(r.mobileNumber)}</a>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-slate-900 text-base leading-tight">${esc(r.customerName)}</span>
+                ${r.billNo ? `<span class="text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-md">Bill #${esc(r.billNo)}</span>` : ""}
+              </div>
+              ${r.mobileNumber ? `<a href="tel:${esc(r.mobileNumber)}" class="text-sm font-medium text-blue-600 hover:underline mt-0.5 inline-block">${esc(r.mobileNumber)}</a>` : ""}
             </div>
-            <div class="flex-shrink-0 mt-0.5">${payBadge(r)}</div>
+            <div class="flex-shrink-0">${payBadge(r)}</div>
           </div>
-          ${r.acDetails?`<div class="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2">&#x1F321;&#xFE0F; ${esc(r.acDetails)}</div>`:""}
-          <div><span class="inline-block text-xs px-2 py-1 rounded-md font-medium ${svcBadge(r.serviceType)}">${esc(r.serviceType)}</span></div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="bg-slate-50 rounded-lg px-3 py-2"><div class="text-slate-400 font-medium mb-0.5">Amount</div><div class="font-bold text-slate-800 text-base">${fmtAmt(r.billAmount)}</div></div>
-            <div class="bg-slate-50 rounded-lg px-3 py-2"><div class="text-slate-400 font-medium mb-0.5">Serviced</div><div class="font-semibold text-slate-700">${fmtDate(r.serviceDate)}</div></div>
+          ${r.acDetails?`<div class="text-xs font-medium text-slate-700 bg-blue-50/70 border border-blue-100 rounded-xl px-3 py-2">&#x2744;&#xFE0F; ${esc(r.acDetails)}</div>`:""}
+          <div><span class="inline-block text-xs px-2.5 py-1 rounded-lg font-semibold ${svcBadge(r.serviceType)}">${esc(r.serviceType)}</span></div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><div class="text-slate-500 font-semibold mb-0.5">Amount</div><div class="font-extrabold text-slate-900 text-base">${fmtAmt(r.billAmount)}</div></div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><div class="text-slate-500 font-semibold mb-0.5">Serviced</div><div class="font-bold text-slate-800 text-sm">${fmtDate(r.serviceDate)}</div></div>
           </div>
-          <div class="text-xs font-medium rounded-lg px-3 py-2 ${isOverdue(r.nextServiceDueDate)?"bg-red-50 border border-red-200 text-red-700":"bg-slate-50 text-slate-600"}">
+          <div class="text-xs font-semibold rounded-xl px-3 py-2 ${isOverdue(r.nextServiceDueDate)?"bg-red-50 border border-red-200 text-red-700":"bg-slate-50 border border-slate-200 text-slate-700"}">
             ${isOverdue(r.nextServiceDueDate)?"&#x26A0;&#xFE0F; Service Due! ":"&#x1F4C5; Next Due: "}${fmtDate(r.nextServiceDueDate)}
           </div>
-          <div class="pt-1">${actionBtns(r)}</div>
+          ${mobileActionBar(r)}
         </div>`).join("");
     }
 
@@ -510,8 +590,8 @@
 
     filterBtns.forEach(btn => btn.addEventListener("click", () => {
       activeFilter = btn.dataset.filter;
-      filterBtns.forEach(b => { b.classList.remove("bg-blue-600","text-white","shadow-md"); b.classList.add("bg-slate-100","text-slate-600"); });
-      btn.classList.remove("bg-slate-100","text-slate-600");
+      filterBtns.forEach(b => { b.classList.remove("bg-blue-600","text-white","shadow-md"); b.classList.add("bg-slate-100","text-slate-700","border","border-slate-200"); });
+      btn.classList.remove("bg-slate-100","text-slate-700","border","border-slate-200");
       btn.classList.add("bg-blue-600","text-white","shadow-md");
       render();
     }));
