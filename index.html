@@ -3,32 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cool Care – New Service Entry</title>
-  <meta name="description" content="Cool Care AC Service – Add a new service record instantly." />
+  <title>Cool Care – Generate Service Bill</title>
+  <meta name="description" content="Cool Care AC Service – Generate service bills and download as PDF." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Inter', sans-serif; }
     .gradient-header { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #1d4ed8 100%); }
-    input:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,0.25); border-color: #3b82f6; }
+    input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,0.25); border-color: #3b82f6; }
     .pulse-dot { animation: pulse-green 2s infinite; }
     @keyframes pulse-green { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(1.45)} }
     #toast { transition: opacity .3s ease, transform .3s ease; }
-    #submit-btn:not(:disabled):hover { background-color: #1d4ed8; }
-    #submit-btn:not(:disabled):active { transform: scale(0.97); }
     .nav-tab { transition: background .18s, color .18s; color: rgba(255,255,255,0.65); }
     .nav-tab.active { background: rgba(255,255,255,0.20); color: #fff; }
     .nav-tab:hover:not(.active) { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* Bill preview styling matching the Cool Care template */
+    .bill-sheet {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      color: #111827;
+      background: #ffffff;
+    }
+    .bill-navy { color: #243466; }
+    .bill-dotted-line {
+      border-bottom: 1.5px dotted #94a3b8;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      header, footer, #form-panel, #toast, .no-print { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #preview-panel { display: block !important; width: 100% !important; }
+      .bill-sheet { box-shadow: none !important; border: none !important; padding: 12mm !important; }
+    }
   </style>
 </head>
-<body class="bg-slate-50 min-h-screen antialiased" style="font-family:'Inter',sans-serif">
+<body class="bg-slate-50 min-h-screen antialiased">
 
   <!-- HEADER -->
   <header class="gradient-header text-white shadow-2xl">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
       <div class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 bg-white/15 rounded-2xl flex items-center justify-center border border-white/20 flex-shrink-0">
@@ -46,19 +64,19 @@
           </div>
         </div>
 
-        <!-- Nav tabs + live sync pill -->
+        <!-- Nav tabs (Service Records & Generate Bill only) -->
         <div class="flex items-center gap-2">
           <nav class="flex gap-1">
             <a href="index.html" class="nav-tab active text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl">
-              &#x270F;&#xFE0F; <span class="hidden sm:inline">New Entry</span><span class="sm:hidden">Entry</span>
+              &#x1F9FE; <span class="hidden sm:inline">Generate Bill</span><span class="sm:hidden">Bill</span>
             </a>
             <a href="records.html" class="nav-tab text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl">
               &#x1F4CB; <span class="hidden sm:inline">Service Records</span><span class="sm:hidden">Records</span>
             </a>
           </nav>
-          <div class="hidden sm:flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 border border-white/15 ml-1">
+          <div class="hidden md:flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 border border-white/15 ml-1">
             <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot flex-shrink-0"></span>
-            <span class="text-xs font-medium text-white/80">Live</span>
+            <span class="text-xs font-medium text-white/80">PDF Ready</span>
           </div>
         </div>
       </div>
@@ -66,101 +84,283 @@
   </header>
 
   <!-- MAIN -->
-  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6">
-    <section class="bg-white rounded-3xl shadow-sm border border-slate-100 p-5 sm:p-8">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-          </svg>
-        </div>
-        <div>
-          <h2 class="text-lg font-bold text-slate-800">New Service Entry</h2>
-          <p class="text-xs text-slate-400">Fill in the details — saved instantly to Firebase</p>
-        </div>
-      </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <form id="service-form" novalidate>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-
-          <div>
-            <label for="customer-name" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Customer Name <span class="text-red-500">*</span></label>
-            <input id="customer-name" name="customer-name" type="text" required placeholder="e.g. Ravi Kumar"
-              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 placeholder-slate-300" />
+      <!-- LEFT: BILL ENTRY FORM -->
+      <section id="form-panel" class="lg:col-span-6 bg-white rounded-3xl shadow-sm border-2 border-slate-200 p-5 sm:p-7">
+        <div class="flex items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">Generate Service Bill</h2>
+              <p class="text-xs text-slate-500">Enter customer, AC brand &amp; tonnage, and work done</p>
+            </div>
           </div>
-
-          <div>
-            <label for="mobile-number" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Mobile Number <span class="text-red-500">*</span></label>
-            <input id="mobile-number" name="mobile-number" type="tel" required placeholder="9876543210"
-              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 placeholder-slate-300" />
-          </div>
-
-          <div>
-            <label for="ac-details" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">AC Unit Details</label>
-            <input id="ac-details" name="ac-details" type="text" placeholder="e.g. 1.5T Split Daikin, Living Room"
-              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 placeholder-slate-300" />
-          </div>
-
-          <div>
-            <label for="service-type" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Service Type</label>
-            <select id="service-type" name="service-type" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 cursor-pointer">
-              <option>General Water Wash / Deep Cleaning</option>
-              <option>New AC Fitting / Installation</option>
-              <option>Gas Top-up / Refilling</option>
-              <option>PCB / Motor Repair</option>
-              <option>AC Dismantling / Shifting</option>
-              <option>Other</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="bill-amount" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Bill Amount (&#x20B9;)</label>
-            <input id="bill-amount" name="bill-amount" type="number" min="0" step="1" placeholder="0"
-              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 placeholder-slate-300" />
-          </div>
-
-          <div>
-            <label for="payment-status" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Payment Status</label>
-            <select id="payment-status" name="payment-status" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 cursor-pointer">
-              <option value="Paid">Paid</option>
-              <option value="Pending">Pending</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="service-date" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Service Date</label>
-            <input id="service-date" name="service-date" type="date"
-              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50" />
-          </div>
-
-          <div>
-            <label for="next-service-interval" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Next Service Due</label>
-            <select id="next-service-interval" name="next-service-interval" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 cursor-pointer">
-              <option value="4">4 Months (Recommended)</option>
-              <option value="6">6 Months</option>
-              <option value="12">12 Months</option>
-            </select>
-          </div>
-
-        </div>
-
-        <div class="mt-6 flex justify-end">
-          <button id="submit-btn" type="submit"
-            class="bg-blue-600 text-white font-semibold px-8 py-3 rounded-2xl shadow-md transition-all duration-200 inline-flex items-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-            Save Service Record
+          <button id="reset-btn" type="button" class="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3 py-1.5 rounded-xl border-2 border-slate-300 hover:bg-slate-50 transition-colors">
+            Clear
           </button>
         </div>
-      </form>
-    </section>
+
+        <form id="bill-form" novalidate class="space-y-5">
+
+          <!-- Customer + Bill No + Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="bill-to" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                To (Customer Name / Address) <span class="text-red-500">*</span>
+              </label>
+              <textarea id="bill-to" rows="2" required placeholder="e.g. Ravi Kumar&#10;Nadarmedu, Erode"
+                class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-4 py-2.5 text-sm text-slate-900 bg-white placeholder-slate-400 resize-y"></textarea>
+            </div>
+
+            <div>
+              <label for="customer-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                Mobile Number
+              </label>
+              <input id="customer-phone" type="tel" placeholder="e.g. 9876543210"
+                class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-4 py-2.5 text-sm text-slate-900 bg-white placeholder-slate-400" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="bill-no" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  Bill No. <span class="text-red-500">*</span>
+                </label>
+                <input id="bill-no" type="text" required placeholder="101"
+                  class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white placeholder-slate-400" />
+              </div>
+
+              <div>
+                <label for="bill-date" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  Date <span class="text-red-500">*</span>
+                </label>
+                <input id="bill-date" type="date" required
+                  class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3 py-2.5 text-sm text-slate-900 bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- AC Brand & Tonnage (appears first in the bill) -->
+          <div class="bg-blue-50/80 border-2 border-blue-300 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-900 uppercase tracking-wide">AC Unit Details (Shown First on Bill)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ac-brand" class="block text-xs font-bold text-slate-700 mb-1">
+                  AC Brand <span class="text-red-500">*</span>
+                </label>
+                <select id="ac-brand" required
+                  class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white cursor-pointer">
+                  <option value="">-- Select AC Brand --</option>
+                  <option value="Daikin">Daikin</option>
+                  <option value="LG">LG</option>
+                  <option value="Voltas">Voltas</option>
+                  <option value="Blue Star">Blue Star</option>
+                  <option value="Carrier">Carrier</option>
+                  <option value="O General">O General</option>
+                  <option value="Hitachi">Hitachi</option>
+                  <option value="Samsung">Samsung</option>
+                  <option value="Mitsubishi">Mitsubishi</option>
+                  <option value="Lloyd">Lloyd</option>
+                  <option value="Panasonic">Panasonic</option>
+                  <option value="Godrej">Godrej</option>
+                  <option value="Whirlpool">Whirlpool</option>
+                  <option value="__other__">Other (Enter manually)</option>
+                </select>
+                <input id="ac-brand-other" type="text" placeholder="Type AC brand name..."
+                  class="hidden mt-2 w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2 text-sm text-slate-900 bg-white placeholder-slate-400" />
+              </div>
+              <div>
+                <label for="ac-tonnage" class="block text-xs font-bold text-slate-700 mb-1">
+                  AC Tonnage <span class="text-red-500">*</span>
+                </label>
+                <select id="ac-tonnage" required
+                  class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white cursor-pointer">
+                  <option value="">-- Select Tonnage --</option>
+                  <option value="0.8 Ton">0.8 Ton</option>
+                  <option value="1 Ton">1 Ton</option>
+                  <option value="1.5 Ton">1.5 Ton</option>
+                  <option value="2 Ton">2 Ton</option>
+                  <option value="2.5 Ton">2.5 Ton</option>
+                  <option value="3 Ton">3 Ton</option>
+                  <option value="1.5 Ton Split">1.5 Ton Split</option>
+                  <option value="2 Ton Split">2 Ton Split</option>
+                  <option value="1.5 Ton Window">1.5 Ton Window</option>
+                  <option value="__other__">Other (Enter manually)</option>
+                </select>
+                <input id="ac-tonnage-other" type="text" placeholder="Type AC tonnage..."
+                  class="hidden mt-2 w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2 text-sm text-slate-900 bg-white placeholder-slate-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Work Done Items -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">
+                Work Done / Service Items <span class="text-red-500">*</span>
+              </label>
+              <button id="add-row-btn" type="button"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded-xl transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Add Work Item
+              </button>
+            </div>
+
+            <div id="items-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Record Tracking Options -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="payment-status" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                Payment Status
+              </label>
+              <select id="payment-status" class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white cursor-pointer">
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+            <div>
+              <label for="next-service-interval" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                Next Service Due
+              </label>
+              <select id="next-service-interval" class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white cursor-pointer">
+                <option value="4">4 Months (Recommended)</option>
+                <option value="6">6 Months</option>
+                <option value="12">12 Months</option>
+                <option value="0">No Reminder</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Grand Total Bar -->
+          <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl px-4 py-3.5 flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-600 uppercase tracking-wide">Total Amount</span>
+            <span id="form-grand-total" class="text-xl font-extrabold text-slate-900">Rs. 0</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button id="generate-btn" type="submit"
+              class="flex-1 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-6 py-3.5 rounded-2xl shadow-md transition-all inline-flex items-center justify-center gap-2 text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Generate Bill &amp; Download PDF
+            </button>
+            <button id="print-btn" type="button"
+              class="sm:w-auto border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-5 py-3.5 rounded-2xl transition-colors inline-flex items-center justify-center gap-2 text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+              </svg>
+              Print
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RIGHT: LIVE BILL PREVIEW -->
+      <section id="preview-panel" class="lg:col-span-6">
+        <div class="flex items-center justify-between mb-3 px-1 no-print">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Bill Preview (Matches PDF Output)</span>
+          <span class="text-xs text-slate-400">A4 Portrait</span>
+        </div>
+
+        <div class="bill-sheet rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-9">
+          <!-- Bill Header -->
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="bill-navy text-3xl sm:text-4xl font-extrabold tracking-tight leading-none">Cool Care</div>
+              <p class="text-[11px] sm:text-xs text-slate-700 mt-1.5">32, Annadurai Street, Nadarmedu, Erode - 638 001.</p>
+            </div>
+            <div class="flex items-center gap-3 ml-auto">
+              <div class="bill-navy text-center font-extrabold text-sm sm:text-base leading-tight tracking-wide">
+                SERVICE<br/>BILL
+              </div>
+              <div class="text-[11px] sm:text-xs text-slate-800 space-y-1 font-medium">
+                <div class="flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
+                  </svg>
+                  <span>98432 13070</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
+                  </svg>
+                  <span>95854 04011</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- To / No / Date -->
+          <div class="grid grid-cols-12 gap-4 mt-8 items-start text-xs sm:text-sm">
+            <div class="col-span-7">
+              <div class="font-medium text-slate-800 mb-1">To</div>
+              <div id="pv-to" class="min-h-[26px] pb-1 bill-dotted-line text-slate-900 font-medium whitespace-pre-line break-words"></div>
+            </div>
+            <div class="col-span-5 space-y-2.5">
+              <div class="flex items-baseline gap-2">
+                <span class="font-medium text-slate-800 flex-shrink-0">No.</span>
+                <span id="pv-no" class="flex-1 pb-0.5 bill-dotted-line text-slate-900 font-semibold text-right sm:text-left min-h-[20px]"></span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="font-medium text-slate-800 flex-shrink-0">Date</span>
+                <span id="pv-date" class="flex-1 pb-0.5 bill-dotted-line text-slate-900 font-medium text-right sm:text-left min-h-[20px]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Items Table -->
+          <div class="mt-8">
+            <table class="w-full text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="border-t-2 border-b-2 border-slate-500 text-slate-900">
+                  <th class="py-2 pr-2 text-left font-bold w-10">NO.</th>
+                  <th class="py-2 px-2 text-left font-bold">DESCRIPTION</th>
+                  <th class="py-2 px-2 text-center font-bold w-14">QTY</th>
+                  <th class="py-2 px-2 text-right font-bold w-20">PRICE</th>
+                  <th class="py-2 pl-2 text-right font-bold w-24">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="pv-tbody"></tbody>
+            </table>
+            <div class="border-t-2 border-slate-500"></div>
+          </div>
+
+          <!-- Total -->
+          <div class="mt-4 flex justify-end items-baseline gap-3">
+            <span class="text-sm font-bold text-slate-900">Total</span>
+            <span id="pv-total" class="min-w-[110px] text-right pb-1 border-b-2 border-slate-500 font-bold text-sm sm:text-base text-slate-900">Rs. 0</span>
+          </div>
+
+          <!-- Signatory -->
+          <div class="mt-14 flex justify-end">
+            <div class="text-center w-44">
+              <div class="text-xs sm:text-sm text-slate-800">For <strong class="font-bold">Cool Care</strong></div>
+              <div class="mt-9 border-t border-slate-500 pt-1 text-[11px] sm:text-xs text-slate-700">Authorised Signatory</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
   </main>
 
   <footer class="text-center text-xs text-slate-400 py-6">
     <p class="flex items-center justify-center gap-2">
       <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full inline-block pulse-dot"></span>
-      Cool Care AC Services &bull; Firebase Firestore &bull; Real-time sync enabled
+      Cool Care AC Services &bull; Client-Side PDF Bill Generator
     </p>
   </footer>
 
@@ -169,84 +369,701 @@
     <span id="toast-msg"></span>
   </div>
 
-  <!-- FIREBASE SCRIPT -->
   <script type="module">
-    // ─────────────────────────────────────────────────────────────────────────
-    //  FIREBASE CONFIGURATION — replace placeholders with your project values
-    //  Firebase Console > Project Settings > Your Apps > SDK config
-    // ─────────────────────────────────────────────────────────────────────────
     const firebaseConfig = {
       apiKey: "AIzaSyAjH542wVLJy7fVjlsgpw9I2DYRZENTr2I",
       authDomain: "cool-care-d0475.firebaseapp.com",
       projectId: "cool-care-d0475",
       storageBucket: "cool-care-d0475.firebasestorage.app",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      messagingSenderId: "835193930400",
       appId: "1:835193930400:web:d04ed01afa041529a9ffc5",
     };
-    // ─────────────────────────────────────────────────────────────────────────
 
-    import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const app = initializeApp(firebaseConfig);
-    const db  = getFirestore(app);
+    let db = null;
     const COL = "service_records";
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn("Firebase init skipped:", e);
+    }
 
-    const todayStr      = () => new Date().toISOString().split("T")[0];
-    const daysFromToday = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().split("T")[0]; };
+    const BILL_NO_KEY = "coolcare_last_bill_no";
+    const LOCAL_RECORDS_KEY = "coolcare_local_records";
 
-    const toast    = document.getElementById("toast");
+    // Helpers
+    const todayISO = () => new Date().toISOString().split("T")[0];
+    const addMonthsISO = (baseISO, months) => {
+      const m = parseInt(months, 10);
+      if (!m || m <= 0) return "";
+      const d = baseISO ? new Date(baseISO + "T00:00:00") : new Date();
+      d.setMonth(d.getMonth() + m);
+      return d.toISOString().split("T")[0];
+    };
+    const fmtDisplayDate = (iso) => {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return (y && m && d) ? `${d}/${m}/${y}` : iso;
+    };
+    const fmtMoney = (n) => {
+      const val = Number(n) || 0;
+      return val.toLocaleString("en-IN", { minimumFractionDigits: val % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    };
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    // Toast
+    const toast = document.getElementById("toast");
     const toastMsg = document.getElementById("toast-msg");
     let toastTimer;
     function showToast(msg, type = "success") {
       toastMsg.textContent = msg;
       const colors = { success: "bg-emerald-500 text-white", error: "bg-red-500 text-white", info: "bg-blue-600 text-white" };
-      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2 ${colors[type]||colors.success} transition-all duration-300`;
-      toast.classList.remove("opacity-0","translate-y-4","pointer-events-none");
+      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2 ${colors[type] || colors.success} transition-all duration-300`;
+      toast.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add("opacity-0","translate-y-4","pointer-events-none"), 3200);
+      toastTimer = setTimeout(() => toast.classList.add("opacity-0", "translate-y-4", "pointer-events-none"), 3500);
     }
 
-    document.getElementById("service-date").value = todayStr();
+    // State
+    const WORK_OPTIONS = [
+      "General Water Wash / Deep Cleaning",
+      "New AC Fitting / Installation",
+      "Gas Top-up / Refilling",
+      "PCB / Motor Repair",
+      "AC Dismantling / Shifting",
+      "Copper Pipe & Insulation",
+      "Capacitor Replacement",
+      "Drain Pipe Cleaning / Service"
+    ];
 
-    const formEl    = document.getElementById("service-form");
-    const submitBtn = document.getElementById("submit-btn");
+    let items = [{ description: "", isCustom: false, qty: 1, price: "" }];
 
-    formEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name  = formEl["customer-name"].value.trim();
-      const phone = formEl["mobile-number"].value.trim();
-      if (!name || !phone) { showToast("Customer name and mobile are required.", "error"); return; }
+    const billToEl = document.getElementById("bill-to");
+    const customerPhoneEl = document.getElementById("customer-phone");
+    const billNoEl = document.getElementById("bill-no");
+    const billDateEl = document.getElementById("bill-date");
+    const acBrandEl = document.getElementById("ac-brand");
+    const acBrandOtherEl = document.getElementById("ac-brand-other");
+    const acTonnageEl = document.getElementById("ac-tonnage");
+    const acTonnageOtherEl = document.getElementById("ac-tonnage-other");
+    const paymentStatusEl = document.getElementById("payment-status");
+    const nextIntervalEl = document.getElementById("next-service-interval");
+    const itemsContainer = document.getElementById("items-container");
+    const formGrandTotalEl = document.getElementById("form-grand-total");
 
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `<svg class="animate-spin h-4 w-4 mr-1 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Saving...`;
+    const pvToEl = document.getElementById("pv-to");
+    const pvNoEl = document.getElementById("pv-no");
+    const pvDateEl = document.getElementById("pv-date");
+    const pvTbodyEl = document.getElementById("pv-tbody");
+    const pvTotalEl = document.getElementById("pv-total");
 
-      try {
-        await addDoc(collection(db, COL), {
-          customerName: name,
-          mobileNumber: phone,
-          acDetails: formEl["ac-details"].value.trim(),
-          serviceType: formEl["service-type"].value,
-          billAmount: parseFloat(formEl["bill-amount"].value) || 0,
-          paymentStatus: formEl["payment-status"].value,
-          serviceDate: formEl["service-date"].value,
-          nextServiceDueDate: daysFromToday(parseInt(formEl["next-service-interval"].value, 10)),
-          createdAt: serverTimestamp(),
-        });
-        formEl.reset();
-        document.getElementById("service-date").value = todayStr();
-        document.getElementById("next-service-interval").value = "4";
-        showToast("Record saved! Going to records...");
-        setTimeout(() => window.location.href = "records.html", 1500);
-      } catch (err) {
-        console.error(err);
-        showToast("Error saving. Check Firebase config.", "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Save Service Record`;
+    function getSelectOrOther(selectEl, otherEl) {
+      return selectEl.value === "__other__" ? otherEl.value.trim() : selectEl.value.trim();
+    }
+
+    function setSelectOrOther(selectEl, otherEl, value) {
+      const val = (value || "").trim();
+      if (!val) {
+        selectEl.value = "";
+        otherEl.value = "";
+        otherEl.classList.add("hidden");
+        return;
       }
+      const hasOption = [...selectEl.options].some(opt => opt.value === val && opt.value !== "__other__");
+      if (hasOption) {
+        selectEl.value = val;
+        otherEl.value = "";
+        otherEl.classList.add("hidden");
+      } else {
+        selectEl.value = "__other__";
+        otherEl.value = val;
+        otherEl.classList.remove("hidden");
+      }
+    }
+
+    function getNextBillNo() {
+      const last = parseInt(localStorage.getItem(BILL_NO_KEY), 10);
+      return Number.isFinite(last) && last >= 1 ? String(last + 1) : "101";
+    }
+
+    function saveBillNoCounter(val) {
+      const num = parseInt(val, 10);
+      if (Number.isFinite(num) && num >= 1) {
+        localStorage.setItem(BILL_NO_KEY, String(num));
+      }
+    }
+
+    function getAcHeaderText() {
+      const brand = getSelectOrOther(acBrandEl, acBrandOtherEl);
+      const ton = getSelectOrOther(acTonnageEl, acTonnageOtherEl);
+      if (brand && ton) return `AC: ${brand} - ${ton}`;
+      if (brand) return `AC: ${brand}`;
+      if (ton) return `AC: ${ton}`;
+      return "";
+    }
+
+    function computeRowTotal(item) {
+      const qty = parseFloat(item.qty) || 0;
+      const price = parseFloat(item.price) || 0;
+      return qty * price;
+    }
+
+    function computeGrandTotal() {
+      return items.reduce((sum, item) => sum + computeRowTotal(item), 0);
+    }
+
+    function renderFormItems() {
+      itemsContainer.innerHTML = items.map((item, idx) => {
+        const lineTotal = computeRowTotal(item);
+        const selectVal = item.isCustom ? "__other__" : (WORK_OPTIONS.includes(item.description) ? item.description : (item.description ? "__other__" : ""));
+        const showOther = item.isCustom || (item.description && !WORK_OPTIONS.includes(item.description));
+        return `
+          <div class="bg-slate-50/80 border-2 border-slate-300 rounded-2xl p-3 space-y-2.5" data-index="${idx}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-600">Work Item #${idx + 1}</span>
+              ${items.length > 1 ? `
+                <button type="button" onclick="window.__cc_removeItem(${idx})" class="text-xs font-semibold text-red-600 hover:text-red-700 px-2 py-0.5 rounded-lg hover:bg-red-50 transition-colors">
+                  Remove
+                </button>` : ""}
+            </div>
+            <div class="grid grid-cols-12 gap-2.5">
+              <div class="col-span-12 sm:col-span-6">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Done / Description</label>
+                <select onchange="window.__cc_selectWork(${idx}, this.value)"
+                  class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3 py-2 text-sm text-slate-900 bg-white cursor-pointer">
+                  <option value="" ${selectVal === "" ? "selected" : ""}>-- Select Work Done --</option>
+                  ${WORK_OPTIONS.map(opt => `<option value="${esc(opt)}" ${selectVal === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
+                  <option value="__other__" ${selectVal === "__other__" ? "selected" : ""}>Other (Enter manually)</option>
+                </select>
+                ${showOther ? `
+                  <input type="text" value="${esc(item.description)}" placeholder="Type work done..."
+                    oninput="window.__cc_updateItem(${idx}, 'description', this.value)"
+                    class="mt-2 w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3 py-2 text-sm text-slate-900 bg-white placeholder-slate-400" />
+                ` : ""}
+              </div>
+              <div class="col-span-4 sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Qty</label>
+                <input type="number" min="1" step="1" value="${esc(item.qty)}"
+                  oninput="window.__cc_updateItem(${idx}, 'qty', this.value)"
+                  class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-2.5 py-2 text-sm text-slate-900 bg-white text-center" />
+              </div>
+              <div class="col-span-4 sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Price</label>
+                <input type="number" min="0" step="any" value="${esc(item.price)}" placeholder="0"
+                  oninput="window.__cc_updateItem(${idx}, 'price', this.value)"
+                  class="w-full border-2 border-slate-400 hover:border-slate-500 rounded-xl px-2.5 py-2 text-sm text-slate-900 bg-white text-right placeholder-slate-400" />
+              </div>
+              <div class="col-span-4 sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Total</label>
+                <div class="w-full border-2 border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-100 text-right font-bold text-slate-800 truncate" data-row-total="${idx}">
+                  ${fmtMoney(lineTotal)}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderPreview() {
+      const toBase = billToEl.value.trim();
+      const phone = customerPhoneEl.value.trim();
+      pvToEl.textContent = phone && !toBase.includes(phone)
+        ? (toBase ? `${toBase}\n${phone}` : phone)
+        : toBase;
+      pvNoEl.textContent = billNoEl.value.trim();
+      pvDateEl.textContent = fmtDisplayDate(billDateEl.value);
+
+      const acHeader = getAcHeaderText();
+      const tableEntries = [];
+      if (acHeader) {
+        tableEntries.push({ isAcHeader: true, text: acHeader });
+      }
+      items.forEach((item, idx) => {
+        const hasItem = item.description.trim() !== "" || item.price !== "";
+        if (hasItem) {
+          tableEntries.push({
+            isAcHeader: false,
+            no: idx + 1,
+            description: item.description.trim(),
+            qty: item.qty || 0,
+            price: item.price,
+            total: computeRowTotal(item)
+          });
+        }
+      });
+
+      const minRows = 8;
+      const totalRows = Math.max(minRows, tableEntries.length);
+      let rowsHtml = "";
+
+      for (let i = 0; i < totalRows; i++) {
+        const entry = tableEntries[i];
+        const borderClass = i < totalRows - 1 ? "bill-dotted-line" : "";
+
+        if (entry && entry.isAcHeader) {
+          rowsHtml += `
+            <tr class="${borderClass}">
+              <td class="py-2 pr-2 text-slate-800 align-top">&nbsp;</td>
+              <td class="py-2 px-2 font-bold text-slate-900 align-top whitespace-pre-line break-words">${esc(entry.text)}</td>
+              <td class="py-2 px-2 text-center text-slate-800 align-top">&nbsp;</td>
+              <td class="py-2 px-2 text-right text-slate-800 align-top">&nbsp;</td>
+              <td class="py-2 pl-2 text-right text-slate-900 align-top">&nbsp;</td>
+            </tr>`;
+        } else if (entry) {
+          rowsHtml += `
+            <tr class="${borderClass}">
+              <td class="py-2 pr-2 text-slate-800 align-top">${entry.no}</td>
+              <td class="py-2 px-2 text-slate-900 align-top whitespace-pre-line break-words">${esc(entry.description)}</td>
+              <td class="py-2 px-2 text-center text-slate-800 align-top">${esc(entry.qty)}</td>
+              <td class="py-2 px-2 text-right text-slate-800 align-top">${entry.price !== "" ? fmtMoney(entry.price) : "&nbsp;"}</td>
+              <td class="py-2 pl-2 text-right font-medium text-slate-900 align-top">${entry.price !== "" ? fmtMoney(entry.total) : "&nbsp;"}</td>
+            </tr>`;
+        } else {
+          rowsHtml += `
+            <tr class="${borderClass}">
+              <td class="py-2 pr-2">&nbsp;</td>
+              <td class="py-2 px-2">&nbsp;</td>
+              <td class="py-2 px-2">&nbsp;</td>
+              <td class="py-2 px-2">&nbsp;</td>
+              <td class="py-2 pl-2">&nbsp;</td>
+            </tr>`;
+        }
+      }
+
+      pvTbodyEl.innerHTML = rowsHtml;
+
+      const grand = computeGrandTotal();
+      formGrandTotalEl.textContent = `Rs. ${fmtMoney(grand)}`;
+      pvTotalEl.textContent = `Rs. ${fmtMoney(grand)}`;
+    }
+
+    window.__cc_selectWork = (idx, value) => {
+      if (value === "__other__") {
+        items[idx].isCustom = true;
+        if (WORK_OPTIONS.includes(items[idx].description)) items[idx].description = "";
+      } else {
+        items[idx].isCustom = false;
+        items[idx].description = value;
+      }
+      renderFormItems();
+      renderPreview();
+      if (value === "__other__") {
+        const customInput = itemsContainer.querySelector(`[data-index="${idx}"] input[type="text"]`);
+        if (customInput) customInput.focus();
+      }
+    };
+
+    window.__cc_updateItem = (idx, field, value) => {
+      items[idx][field] = value;
+      const totalEl = document.querySelector(`[data-row-total="${idx}"]`);
+      if (totalEl) totalEl.textContent = fmtMoney(computeRowTotal(items[idx]));
+      renderPreview();
+    };
+
+    window.__cc_removeItem = (idx) => {
+      if (items.length <= 1) return;
+      items.splice(idx, 1);
+      renderFormItems();
+      renderPreview();
+    };
+
+    document.getElementById("add-row-btn").addEventListener("click", () => {
+      items.push({ description: "", isCustom: false, qty: 1, price: "" });
+      renderFormItems();
+      renderPreview();
     });
+
+    function bindSelectOther(selectEl, otherEl) {
+      selectEl.addEventListener("change", () => {
+        const isOther = selectEl.value === "__other__";
+        otherEl.classList.toggle("hidden", !isOther);
+        if (isOther) otherEl.focus();
+        renderPreview();
+      });
+      otherEl.addEventListener("input", renderPreview);
+    }
+
+    bindSelectOther(acBrandEl, acBrandOtherEl);
+    bindSelectOther(acTonnageEl, acTonnageOtherEl);
+
+    [billToEl, customerPhoneEl, billNoEl, billDateEl].forEach(el => {
+      el.addEventListener("input", renderPreview);
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      billToEl.value = "";
+      customerPhoneEl.value = "";
+      billNoEl.value = getNextBillNo();
+      billDateEl.value = todayISO();
+      setSelectOrOther(acBrandEl, acBrandOtherEl, "");
+      setSelectOrOther(acTonnageEl, acTonnageOtherEl, "");
+      paymentStatusEl.value = "Paid";
+      nextIntervalEl.value = "4";
+      items = [{ description: "", isCustom: false, qty: 1, price: "" }];
+      renderFormItems();
+      renderPreview();
+      showToast("Form cleared.", "info");
+    });
+
+    document.getElementById("print-btn").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Save service record to Firebase (with localStorage fallback if offline/rules blocked)
+    async function saveRecordForBill(validItems, grandTotal) {
+      const toLines = billToEl.value.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const customerName = toLines[0] || "Customer";
+      const brandVal = getSelectOrOther(acBrandEl, acBrandOtherEl);
+      const tonnageVal = getSelectOrOther(acTonnageEl, acTonnageOtherEl);
+      const acDetails = [brandVal, tonnageVal].filter(Boolean).join(" - ");
+      const workSummary = validItems.map(i => i.description.trim()).filter(Boolean).join(", ");
+      const serviceDate = billDateEl.value || todayISO();
+
+      const recordPayload = {
+        billNo: billNoEl.value.trim(),
+        customerName,
+        mobileNumber: customerPhoneEl.value.trim(),
+        acBrand: brandVal,
+        acTonnage: tonnageVal,
+        acDetails,
+        serviceType: workSummary || "AC Service",
+        billAmount: grandTotal,
+        paymentStatus: paymentStatusEl.value,
+        serviceDate,
+        nextServiceDueDate: addMonthsISO(serviceDate, nextIntervalEl.value),
+      };
+
+      if (db) {
+        try {
+          await addDoc(collection(db, COL), {
+            ...recordPayload,
+            createdAt: serverTimestamp(),
+          });
+          return { synced: true };
+        } catch (err) {
+          console.warn("Firestore save failed, storing locally:", err.code || err.message);
+        }
+      }
+
+      // Local fallback storage so Service Records always retains generated bills
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_RECORDS_KEY) || "[]");
+        existing.unshift({
+          ...recordPayload,
+          id: "local_" + Date.now(),
+          createdAtISO: new Date().toISOString(),
+          isLocalOnly: true,
+        });
+        localStorage.setItem(LOCAL_RECORDS_KEY, JSON.stringify(existing));
+      } catch (e) {
+        console.warn("Local record save failed:", e);
+      }
+      return { synced: false };
+    }
+
+    // Draw vector mobile phone icon in jsPDF
+    function drawPhoneIcon(doc, x, y) {
+      doc.setDrawColor(51, 65, 85);
+      doc.setLineWidth(0.35);
+      doc.roundedRect(x, y, 2.4, 3.8, 0.4, 0.4, "S");
+      doc.line(x + 0.9, y + 3.2, x + 1.5, y + 3.2);
+    }
+
+    // Generate crisp A4 vector PDF matching the Cool Care Service Bill format
+    async function generateBillPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("PDF library failed to load. Check internet connection.", "error");
+        return;
+      }
+
+      const toBase = billToEl.value.trim();
+      const phone = customerPhoneEl.value.trim();
+      const toText = phone && !toBase.includes(phone)
+        ? (toBase ? `${toBase}\n${phone}` : phone)
+        : toBase;
+      const billNo = billNoEl.value.trim();
+      const billDate = fmtDisplayDate(billDateEl.value);
+      const brand = getSelectOrOther(acBrandEl, acBrandOtherEl);
+      const tonnage = getSelectOrOther(acTonnageEl, acTonnageOtherEl);
+      const acHeader = getAcHeaderText();
+      const validItems = items.filter(it => it.description.trim() !== "" || (parseFloat(it.price) || 0) > 0);
+
+      if (!toText) {
+        showToast("Please enter customer details in 'To'.", "error");
+        billToEl.focus();
+        return;
+      }
+      if (!billNo) {
+        showToast("Please enter a Bill No.", "error");
+        billNoEl.focus();
+        return;
+      }
+      if (!brand || !tonnage) {
+        showToast("Please select or enter both AC Brand and AC Tonnage.", "error");
+        if (!brand) (acBrandEl.value === "__other__" ? acBrandOtherEl : acBrandEl).focus();
+        else (acTonnageEl.value === "__other__" ? acTonnageOtherEl : acTonnageEl).focus();
+        return;
+      }
+      if (validItems.length === 0) {
+        showToast("Please add at least one work item.", "error");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+      const pageW = 210;
+      const pageH = 297;
+      const marginX = 18;
+      const contentW = pageW - marginX * 2; // 174mm
+      const rightX = marginX + contentW;    // 192mm
+      const navy = [36, 52, 102];
+      const dark = [17, 24, 39];
+      const slate = [71, 85, 105];
+      const dotColor = [148, 163, 184];
+
+      // --- HEADER ---
+      doc.setTextColor(...navy);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(30);
+      doc.text("Cool Care", marginX, 27);
+
+      doc.setTextColor(...dark);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text("32, Annadurai Street, Nadarmedu, Erode - 638 001.", marginX, 34);
+
+      // Right header: SERVICE BILL + phone numbers
+      doc.setTextColor(...navy);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text("SERVICE", 148, 22, { align: "center" });
+      doc.text("BILL", 148, 27, { align: "center" });
+
+      doc.setTextColor(...dark);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      drawPhoneIcon(doc, 162, 18.6);
+      doc.text("98432 13070", 166.5, 21.8);
+      drawPhoneIcon(doc, 162, 24.1);
+      doc.text("95854 04011", 166.5, 27.3);
+
+      // --- TO / NO / DATE ---
+      let y = 52;
+      doc.setTextColor(...dark);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.text("To", marginX, y);
+
+      // Right side: No. & Date
+      doc.text("No.", 142, y);
+      doc.setLineDashPattern([0.6, 1.0], 0);
+      doc.setDrawColor(...dotColor);
+      doc.setLineWidth(0.35);
+      doc.line(151, y + 1.2, rightX, y + 1.2);
+      doc.setFont("helvetica", "bold");
+      doc.text(billNo, 152, y);
+
+      doc.setFont("helvetica", "normal");
+      doc.text("Date", 142, y + 10);
+      doc.line(153, y + 11.2, rightX, y + 11.2);
+      doc.text(billDate, 154, y + 10);
+
+      // Left side: To lines with dotted underlines
+      const toLines = doc.splitTextToSize(toText, 96);
+      const minToLines = Math.max(1, toLines.length);
+      let toY = y + 9;
+      for (let i = 0; i < minToLines; i++) {
+        if (toLines[i]) {
+          doc.setFont("helvetica", "bold");
+          doc.text(toLines[i], marginX, toY);
+        }
+        doc.setLineDashPattern([0.6, 1.0], 0);
+        doc.setDrawColor(...dotColor);
+        doc.line(marginX, toY + 1.5, 118, toY + 1.5);
+        toY += 7.5;
+      }
+
+      // --- TABLE HEADER ---
+      y = Math.max(toY + 12, y + 26);
+
+      const colNoX = marginX;           // 18
+      const colDescX = marginX + 14;    // 32
+      const colDescW = 86;              // 32..118
+      const colQtyCenter = 128;
+      const colPriceRight = 162;
+      const colTotalRight = rightX;     // 192
+
+      doc.setLineDashPattern([], 0);
+      doc.setDrawColor(...slate);
+      doc.setLineWidth(0.5);
+      doc.line(marginX, y, rightX, y);
+
+      y += 6.5;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.setTextColor(...dark);
+      doc.text("NO.", colNoX, y);
+      doc.text("DESCRIPTION", colDescX, y);
+      doc.text("QTY", colQtyCenter, y, { align: "center" });
+      doc.text("PRICE", colPriceRight, y, { align: "right" });
+      doc.text("TOTAL", colTotalRight, y, { align: "right" });
+
+      y += 3;
+      doc.line(marginX, y, rightX, y);
+
+      // --- TABLE ROWS (1st row: AC Brand & Tonnage, then Work Done items) ---
+      const rowHeight = 10;
+      const pdfRows = [];
+      if (acHeader) {
+        pdfRows.push({ isAcHeader: true, text: acHeader });
+      }
+      validItems.forEach((item, idx) => {
+        pdfRows.push({
+          isAcHeader: false,
+          no: idx + 1,
+          description: item.description.trim() || "-",
+          qty: item.qty,
+          price: item.price
+        });
+      });
+
+      const minRows = 8;
+      const totalRows = Math.max(minRows, pdfRows.length);
+
+      doc.setFontSize(10.5);
+
+      for (let i = 0; i < totalRows; i++) {
+        const entry = pdfRows[i];
+        const descText = entry ? (entry.isAcHeader ? entry.text : entry.description) : "";
+        const descLines = entry ? doc.splitTextToSize(descText, colDescW) : [""];
+        const blockH = Math.max(rowHeight, descLines.length * 5.2 + 4.5);
+
+        if (y + blockH > pageH - 55) {
+          doc.setLineDashPattern([], 0);
+          doc.setDrawColor(...slate);
+          doc.line(marginX, y, rightX, y);
+          doc.addPage();
+          y = 24;
+          doc.line(marginX, y, rightX, y);
+        }
+
+        const textY = y + 6.5;
+        if (entry && entry.isAcHeader) {
+          doc.setTextColor(...dark);
+          doc.setFont("helvetica", "bold");
+          doc.text(descLines, colDescX, textY);
+        } else if (entry) {
+          const qtyVal = parseFloat(entry.qty) || 0;
+          const priceVal = parseFloat(entry.price) || 0;
+          const lineTotal = qtyVal * priceVal;
+
+          doc.setTextColor(...dark);
+          doc.setFont("helvetica", "normal");
+          doc.text(String(entry.no), colNoX + 1, textY);
+          doc.text(descLines, colDescX, textY);
+          doc.text(String(qtyVal), colQtyCenter, textY, { align: "center" });
+          doc.text(entry.price !== "" ? fmtMoney(priceVal) : "", colPriceRight, textY, { align: "right" });
+          doc.text(entry.price !== "" ? fmtMoney(lineTotal) : "", colTotalRight, textY, { align: "right" });
+        }
+
+        y += blockH;
+
+        if (i < totalRows - 1) {
+          doc.setLineDashPattern([0.6, 1.0], 0);
+          doc.setDrawColor(...dotColor);
+          doc.setLineWidth(0.35);
+          doc.line(marginX, y, rightX, y);
+        }
+      }
+
+      // Bottom solid rule of table
+      doc.setLineDashPattern([], 0);
+      doc.setDrawColor(...slate);
+      doc.setLineWidth(0.5);
+      doc.line(marginX, y, rightX, y);
+
+      // --- GRAND TOTAL ---
+      y += 10;
+      const grandTotal = validItems.reduce((sum, it) => sum + ((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0)), 0);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.setTextColor(...dark);
+      doc.text("Total", 150, y, { align: "right" });
+      doc.text(`Rs. ${fmtMoney(grandTotal)}`, rightX, y, { align: "right" });
+
+      doc.setLineWidth(0.45);
+      doc.line(156, y + 2.2, rightX, y + 2.2);
+
+      // --- SIGNATORY FOOTER ---
+      const sigY = Math.max(y + 38, 250);
+      const sigCenter = rightX - 20;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10.5);
+      doc.text("For ", sigCenter - 10, sigY);
+      doc.setFont("helvetica", "bold");
+      doc.text("Cool Care", sigCenter - 3, sigY);
+
+      doc.setDrawColor(...slate);
+      doc.setLineWidth(0.4);
+      doc.line(rightX - 44, sigY + 18, rightX, sigY + 18);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text("Authorised Signatory", sigCenter - 2, sigY + 23, { align: "center" });
+
+      // Trigger PDF download immediately
+      const safeBillNo = billNo.replace(/[^a-zA-Z0-9_-]/g, "_");
+      doc.save(`CoolCare-Bill-${safeBillNo}.pdf`);
+
+      saveBillNoCounter(billNo);
+      await saveRecordForBill(validItems, grandTotal);
+      showToast(`Bill #${billNo} downloaded as PDF!`);
+    }
+
+    document.getElementById("bill-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      generateBillPDF();
+    });
+
+    // Initialize defaults & optional query param prefill (from records.html)
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      billNoEl.value = getNextBillNo();
+      billDateEl.value = params.get("date") || todayISO();
+
+      const preTo = params.get("to");
+      if (preTo) billToEl.value = preTo;
+
+      const prePhone = params.get("phone");
+      if (prePhone) customerPhoneEl.value = prePhone;
+
+      const preBrand = params.get("brand");
+      if (preBrand) setSelectOrOther(acBrandEl, acBrandOtherEl, preBrand);
+
+      const preTonnage = params.get("tonnage");
+      if (preTonnage) setSelectOrOther(acTonnageEl, acTonnageOtherEl, preTonnage);
+
+      const preDesc = params.get("desc");
+      const prePrice = params.get("price");
+      if (preDesc || prePrice) {
+        const descStr = preDesc || "";
+        items = [{
+          description: descStr,
+          isCustom: Boolean(descStr && !WORK_OPTIONS.includes(descStr)),
+          qty: 1,
+          price: prePrice || ""
+        }];
+      }
+
+      renderFormItems();
+      renderPreview();
+    })();
   </script>
 </body>
 </html>
