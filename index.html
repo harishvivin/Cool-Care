@@ -363,8 +363,8 @@
           <div class="mt-8 sm:mt-12 flex justify-end">
             <div class="text-center w-36 sm:w-44">
               <div class="text-[11px] sm:text-sm text-slate-800">For <strong class="font-bold">Cool Care</strong></div>
-              <div class="h-11 sm:h-12 flex items-end justify-center pt-1 pb-0.5">
-                <img id="pv-signature" alt="Authorised Signatory" class="max-h-10 sm:max-h-11 w-auto object-contain select-none" />
+              <div class="h-8 sm:h-9 flex items-end justify-center pt-1 pb-0.5">
+                <img id="pv-signature" alt="Authorised Signatory" class="max-h-7 sm:max-h-8 w-auto object-contain select-none" />
               </div>
               <div class="border-t border-slate-500 pt-1 text-[10px] sm:text-xs text-slate-700">Authorised Signatory</div>
             </div>
@@ -1085,9 +1085,9 @@
       doc.setFont("helvetica", "bold");
       doc.text("Cool Care", sigCenter - 3, sigY);
 
-      const sigImgW = 30;
-      const sigImgH = 13.75;
-      doc.addImage(SIGNATURE_DATA_URI, "PNG", sigCenter - sigImgW / 2, sigY + 3.75, sigImgW, sigImgH);
+      const sigImgW = 22;
+      const sigImgH = 10.08;
+      doc.addImage(SIGNATURE_DATA_URI, "PNG", sigCenter - sigImgW / 2, sigY + 7.2, sigImgW, sigImgH);
 
       doc.setDrawColor(...slate);
       doc.setLineWidth(0.4);
