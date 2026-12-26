@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Cool Care — Firestore Security Rules (Firebase Spark Free Tier)
+// Paste these rules in: Firebase Console > Firestore Database > Rules
+//
+// 1. Enable Authentication > Sign-in method > Email/Password.
+// 2. Create ONE owner account under Authentication > Users > Add user.
+// 3. Copy the owner's User UID (or Email) and replace the placeholder below.
+// 4. Optional extra lock: disable "User actions > Enable create (sign-up)" in Auth Settings.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == "REPLACE_WITH_OWNER_UID";
+      // Alternative (if you prefer matching email instead of UID):
+      // return request.auth != null
+      //   && request.auth.token.email == "owner@example.com";
+    }
+
+    match /service_records/{docId} {
+      allow read, write: if isOwner();
+    }
+
+    match /counters/{docId} {
+      allow read, write: if isOwner();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

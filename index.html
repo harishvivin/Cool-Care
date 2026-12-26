@@ -2,55 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Cool Care – Generate Service Bill</title>
   <meta name="description" content="Cool Care AC Service – Generate service bills and download as PDF." />
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='16' y1='5' x2='16' y2='27'/%3E%3Cline x1='5' y1='16' x2='27' y2='16'/%3E%3Cline x1='8.2' y1='8.2' x2='23.8' y2='23.8'/%3E%3Cline x1='8.2' y1='23.8' x2='23.8' y2='8.2'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Inter', sans-serif; }
-    .gradient-header { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #1d4ed8 100%); }
-    input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,0.25); border-color: #3b82f6; }
-    .pulse-dot { animation: pulse-green 2s infinite; }
-    @keyframes pulse-green { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(1.45)} }
-    #toast { transition: opacity .3s ease, transform .3s ease; }
-    .nav-tab { transition: background .18s, color .18s; color: rgba(255,255,255,0.65); }
-    .nav-tab.active { background: rgba(255,255,255,0.20); color: #fff; }
-    .nav-tab:hover:not(.active) { background: rgba(255,255,255,0.12); color: #fff; }
-
-    /* Bill preview styling matching the Cool Care template */
-    .bill-sheet {
-      font-family: 'Poppins', 'Inter', sans-serif;
-      color: #111827;
-      background: #ffffff;
-    }
-    .bill-navy { color: #243466; }
-    .bill-dotted-line {
-      border-bottom: 1.5px dotted #94a3b8;
-    }
-
-    @media print {
-      body { background: #fff !important; }
-      header, footer, #form-panel, #toast, .no-print { display: none !important; }
-      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      #preview-panel { display: block !important; width: 100% !important; }
-      .bill-sheet { box-shadow: none !important; border: none !important; padding: 12mm !important; }
-    }
-  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="bg-slate-50 min-h-screen antialiased">
 
   <!-- HEADER -->
-  <header class="gradient-header text-white shadow-2xl">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 sm:py-5">
-      <div class="flex items-center justify-between gap-2 sm:gap-4">
+  <header class="gradient-header text-white shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 sm:py-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+        <!-- Brand -->
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 bg-white/15 rounded-2xl flex items-center justify-center border border-white/20 flex-shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6 text-blue-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 bg-white/15 rounded-2xl flex items-center justify-center border border-white/20 flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6 text-blue-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>
               <line x1="5" y1="5" x2="19" y2="19"/><line x1="5" y1="19" x2="19" y2="5"/>
               <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
@@ -59,42 +32,47 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">Cool Care</h1>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight truncate">Cool Care</h1>
             <p class="text-blue-200 text-[11px] sm:text-xs font-medium truncate">AC Service &amp; Installation</p>
           </div>
         </div>
 
-        <!-- Nav tabs (Service Records & Generate Bill only) -->
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <nav class="flex gap-1">
-            <a href="index.html" class="nav-tab active whitespace-nowrap text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl">
-              &#x1F9FE; <span class="hidden sm:inline">Generate Bill</span><span class="sm:hidden">Bill</span>
-            </a>
-            <a href="records.html" class="nav-tab whitespace-nowrap text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl">
-              &#x1F4CB; <span class="hidden sm:inline">Service Records</span><span class="sm:hidden">Records</span>
-            </a>
-          </nav>
-          <div class="hidden md:flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 border border-white/15 ml-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot flex-shrink-0"></span>
-            <span class="text-xs font-medium text-white/80">PDF Ready</span>
-          </div>
+        <!-- Account pill (always visible, compact on mobile) -->
+        <div class="flex items-center gap-2 sm:order-3">
+          <button id="account-pill" type="button"
+            class="inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold bg-white/10 text-white/80 border border-white/15">
+            <span class="w-2 h-2 rounded-full bg-slate-300 flex-shrink-0"></span>
+            <span>Loading...</span>
+          </button>
         </div>
+
+        <!-- Nav tabs (full-width row on phones, inline on sm+) -->
+        <nav class="w-full sm:w-auto sm:ml-auto sm:order-2 grid grid-cols-2 sm:flex gap-1.5 pt-0.5 sm:pt-0" aria-label="Primary">
+          <a href="index.html" aria-current="page"
+            class="nav-tab active whitespace-nowrap text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl text-center">
+            &#x1F9FE; Generate Bill
+          </a>
+          <a href="records.html"
+            class="nav-tab whitespace-nowrap text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl text-center">
+            &#x1F4CB; Service Records
+          </a>
+        </nav>
       </div>
     </div>
   </header>
 
   <!-- MAIN -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 lg:py-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 safe-page-bottom lg:py-6">
 
     <!-- Mobile Tab Switcher (Fill Bill vs Preview Bill) -->
     <div class="lg:hidden sticky top-2 z-30 mb-4 no-print">
-      <div class="bg-white/95 backdrop-blur-md border-2 border-slate-200 rounded-2xl p-1.5 shadow-md grid grid-cols-2 gap-1.5">
-        <button id="mob-tab-form" type="button"
-          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition-all">
+      <div class="bg-white/95 backdrop-blur-md border-2 border-slate-200 rounded-2xl p-1.5 shadow-md grid grid-cols-2 gap-1.5" role="tablist">
+        <button id="mob-tab-form" type="button" role="tab" aria-selected="true"
+          class="min-h-[42px] py-2 px-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition-all">
           &#x270F;&#xFE0F; Fill Bill
         </button>
-        <button id="mob-tab-preview" type="button"
-          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition-all">
+        <button id="mob-tab-preview" type="button" role="tab" aria-selected="false"
+          class="min-h-[42px] py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition-all">
           &#x1F4C4; Preview Bill
         </button>
       </div>
@@ -103,21 +81,34 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
 
       <!-- LEFT: BILL ENTRY FORM -->
-      <section id="form-panel" class="lg:col-span-6 bg-white rounded-3xl shadow-sm border-2 border-slate-200 p-4 sm:p-7">
-        <div class="flex items-center justify-between gap-3 mb-5 sm:mb-6">
-          <div class="flex items-center gap-3">
+      <section id="form-panel" class="lg:col-span-6 bg-white rounded-3xl shadow-sm border-2 border-slate-200 p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-2.5 mb-4 sm:mb-5">
+          <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
             </div>
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-800">Generate Service Bill</h2>
-              <p class="text-xs text-slate-500">Enter customer, AC brand &amp; tonnage, and work done</p>
+            <div class="min-w-0">
+              <h2 id="form-heading" class="text-base sm:text-lg font-bold text-slate-800 truncate">Generate Service Bill</h2>
+              <p class="text-xs text-slate-500 truncate">Enter details to save &amp; download PDF</p>
             </div>
           </div>
-          <button id="reset-btn" type="button" class="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3 py-2 rounded-xl border-2 border-slate-300 hover:bg-slate-50 transition-colors flex-shrink-0">
-            Clear
+          <button id="new-bill-btn" type="button"
+            class="min-h-[40px] text-xs font-bold text-slate-700 hover:text-slate-900 px-3 py-2 rounded-xl border-2 border-slate-300 hover:bg-slate-50 active:scale-95 transition-all flex-shrink-0">
+            + New Bill
+          </button>
+        </div>
+
+        <!-- Edit / Saved banner (prevents accidental duplicate records) -->
+        <div id="edit-banner" class="hidden mb-4 bg-blue-50 border-2 border-blue-200 text-blue-900 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <strong id="edit-banner-title" class="font-bold block">Editing existing bill</strong>
+            <span id="edit-banner-sub" class="text-blue-700">Changes update this record without duplicating it.</span>
+          </div>
+          <button id="edit-exit-btn" type="button"
+            class="flex-shrink-0 bg-white border border-blue-300 text-blue-700 hover:bg-blue-100 font-bold px-2.5 py-1.5 rounded-lg">
+            New Bill
           </button>
         </div>
 
@@ -130,7 +121,7 @@
                 To (Customer Name / Address) <span class="text-red-500">*</span>
               </label>
               <textarea id="bill-to" rows="2" required placeholder="e.g. Ravi Kumar&#10;Nadarmedu, Erode"
-                class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400 resize-y"></textarea>
+                class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400 resize-y"></textarea>
             </div>
 
             <div>
@@ -138,7 +129,7 @@
                 Mobile Number
               </label>
               <input id="customer-phone" type="tel" inputmode="tel" placeholder="e.g. 9876543210"
-                class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
+                class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -147,7 +138,7 @@
                   Bill No. <span class="text-red-500">*</span>
                 </label>
                 <input id="bill-no" type="text" required placeholder="101"
-                  class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
+                  class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
               </div>
 
               <div>
@@ -155,62 +146,34 @@
                   Date <span class="text-red-500">*</span>
                 </label>
                 <input id="bill-date" type="date" required
-                  class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3 py-2.5 text-base sm:text-sm text-slate-900 bg-white" />
+                  class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-2.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white" />
               </div>
             </div>
           </div>
 
-          <!-- AC Brand & Tonnage (appears first in the bill) -->
-          <div class="bg-blue-50/80 border-2 border-blue-300 rounded-2xl p-3.5 sm:p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-blue-900 uppercase tracking-wide">AC Unit Details (Shown First on Bill)</span>
-            </div>
+          <!-- AC Brand & Tonnage -->
+          <div class="bg-blue-50/75 border-2 border-blue-200 rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <span class="block text-xs font-bold text-blue-900 uppercase tracking-wide">AC Unit Details (Shown First on Bill)</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="ac-brand" class="block text-xs font-bold text-slate-700 mb-1">
                   AC Brand <span class="text-red-500">*</span>
                 </label>
                 <select id="ac-brand" required
-                  class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
-                  <option value="">-- Select AC Brand --</option>
-                  <option value="Daikin">Daikin</option>
-                  <option value="LG">LG</option>
-                  <option value="Voltas">Voltas</option>
-                  <option value="Blue Star">Blue Star</option>
-                  <option value="Carrier">Carrier</option>
-                  <option value="O General">O General</option>
-                  <option value="Hitachi">Hitachi</option>
-                  <option value="Samsung">Samsung</option>
-                  <option value="Mitsubishi">Mitsubishi</option>
-                  <option value="Lloyd">Lloyd</option>
-                  <option value="Panasonic">Panasonic</option>
-                  <option value="Godrej">Godrej</option>
-                  <option value="Whirlpool">Whirlpool</option>
-                  <option value="__other__">Other (Enter manually)</option>
+                  class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
                 </select>
                 <input id="ac-brand-other" type="text" placeholder="Type AC brand name..."
-                  class="hidden mt-2 w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
+                  class="hidden mt-2 w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
               </div>
               <div>
                 <label for="ac-tonnage" class="block text-xs font-bold text-slate-700 mb-1">
                   AC Tonnage <span class="text-red-500">*</span>
                 </label>
                 <select id="ac-tonnage" required
-                  class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
-                  <option value="">-- Select Tonnage --</option>
-                  <option value="0.8 Ton">0.8 Ton</option>
-                  <option value="1 Ton">1 Ton</option>
-                  <option value="1.5 Ton">1.5 Ton</option>
-                  <option value="2 Ton">2 Ton</option>
-                  <option value="2.5 Ton">2.5 Ton</option>
-                  <option value="3 Ton">3 Ton</option>
-                  <option value="1.5 Ton Split">1.5 Ton Split</option>
-                  <option value="2 Ton Split">2 Ton Split</option>
-                  <option value="1.5 Ton Window">1.5 Ton Window</option>
-                  <option value="__other__">Other (Enter manually)</option>
+                  class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
                 </select>
                 <input id="ac-tonnage-other" type="text" placeholder="Type AC tonnage..."
-                  class="hidden mt-2 w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
+                  class="hidden mt-2 w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
               </div>
             </div>
           </div>
@@ -222,14 +185,13 @@
                 Work Done / Service Items <span class="text-red-500">*</span>
               </label>
               <button id="add-row-btn" type="button"
-                class="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 px-3 py-2 rounded-xl transition-colors flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                class="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 active:scale-95 px-3 py-1.5 rounded-xl transition-all flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
                 Add Work Item
               </button>
             </div>
-
             <div id="items-container" class="space-y-2.5"></div>
           </div>
 
@@ -239,7 +201,8 @@
               <label for="payment-status" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
                 Payment Status
               </label>
-              <select id="payment-status" class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
+              <select id="payment-status"
+                class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
                 <option value="Paid">Paid</option>
                 <option value="Pending">Pending</option>
               </select>
@@ -248,7 +211,8 @@
               <label for="next-service-interval" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
                 Next Service Due
               </label>
-              <select id="next-service-interval" class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
+              <select id="next-service-interval"
+                class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
                 <option value="0" selected>No Reminder</option>
                 <option value="4">4 Months (Recommended)</option>
                 <option value="6">6 Months</option>
@@ -258,23 +222,23 @@
           </div>
 
           <!-- Grand Total Bar -->
-          <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl px-4 py-3.5 flex items-center justify-between">
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-3.5 flex items-center justify-between">
             <span class="text-sm font-bold text-slate-600 uppercase tracking-wide">Total Amount</span>
-            <span id="form-grand-total" class="text-xl font-extrabold text-slate-900">Rs. 0</span>
+            <span id="form-grand-total" class="text-xl font-extrabold text-slate-900 tabular-nums">&#x20B9;0</span>
           </div>
 
-          <!-- Action Buttons (desktop & in-form) -->
-          <div class="hidden lg:flex flex-col sm:flex-row gap-3 pt-1">
+          <!-- Desktop Action Buttons -->
+          <div class="hidden lg:flex gap-3 pt-1">
             <button id="generate-btn" type="submit"
-              class="flex-1 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-6 py-3.5 rounded-2xl shadow-md transition-all inline-flex items-center justify-center gap-2 text-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 active:scale-[0.99] text-white font-semibold px-6 py-3.5 rounded-2xl shadow-md transition-all inline-flex items-center justify-center gap-2 text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
-              Generate Bill &amp; Download PDF
+              <span id="generate-btn-label">Generate Bill &amp; Download PDF</span>
             </button>
             <button id="print-btn" type="button"
-              class="sm:w-auto border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-5 py-3.5 rounded-2xl transition-colors inline-flex items-center justify-center gap-2 text-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              class="border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-5 py-3.5 rounded-2xl transition-colors inline-flex items-center justify-center gap-2 text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
               </svg>
               Print
@@ -286,30 +250,30 @@
       <!-- RIGHT: LIVE BILL PREVIEW -->
       <section id="preview-panel" class="hidden lg:block lg:col-span-6">
         <div class="flex items-center justify-between mb-3 px-1 no-print">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Bill Preview (Matches PDF Output)</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Bill Preview (Matches PDF)</span>
           <span class="text-xs text-slate-400">A4 Portrait</span>
         </div>
 
-        <div class="bill-sheet rounded-2xl shadow-lg border border-slate-200 p-4 sm:p-9">
+        <div class="bill-sheet rounded-2xl shadow-lg border border-slate-200 p-4 sm:p-8">
           <!-- Bill Header -->
-          <div class="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
-            <div>
+          <div class="flex flex-wrap items-start justify-between gap-2.5 sm:gap-4">
+            <div class="min-w-0">
               <div class="bill-navy text-2xl sm:text-4xl font-extrabold tracking-tight leading-none">Cool Care</div>
               <p class="text-[10px] sm:text-xs text-slate-700 mt-1.5">32, Annadurai Street, Nadarmedu, Erode - 638 001.</p>
             </div>
-            <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
               <div class="bill-navy text-center font-extrabold text-xs sm:text-base leading-tight tracking-wide">
                 SERVICE<br/>BILL
               </div>
-              <div class="text-[10px] sm:text-xs text-slate-800 space-y-1 font-medium">
+              <div class="text-[10px] sm:text-xs text-slate-800 space-y-1 font-medium whitespace-nowrap">
                 <div class="flex items-center gap-1">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
                   </svg>
                   <span>98432 13070</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
                   </svg>
                   <span>95854 04011</span>
@@ -320,14 +284,14 @@
 
           <!-- To / No / Date -->
           <div class="grid grid-cols-12 gap-3 sm:gap-4 mt-6 sm:mt-8 items-start text-[11px] sm:text-sm">
-            <div class="col-span-6 sm:col-span-7">
+            <div class="col-span-6 sm:col-span-7 min-w-0">
               <div class="font-medium text-slate-800 mb-1">To</div>
               <div id="pv-to" class="min-h-[24px] pb-1 bill-dotted-line text-slate-900 font-medium whitespace-pre-line break-words"></div>
             </div>
-            <div class="col-span-6 sm:col-span-5 space-y-2 sm:space-y-2.5">
+            <div class="col-span-6 sm:col-span-5 space-y-2 sm:space-y-2.5 min-w-0">
               <div class="flex items-baseline gap-1.5 sm:gap-2">
                 <span class="font-medium text-slate-800 flex-shrink-0">No.</span>
-                <span id="pv-no" class="flex-1 pb-0.5 bill-dotted-line text-slate-900 font-semibold text-right sm:text-left min-h-[18px]"></span>
+                <span id="pv-no" class="flex-1 pb-0.5 bill-dotted-line text-slate-900 font-semibold text-right sm:text-left min-h-[18px] break-all"></span>
               </div>
               <div class="flex items-baseline gap-1.5 sm:gap-2">
                 <span class="font-medium text-slate-800 flex-shrink-0">Date</span>
@@ -338,14 +302,14 @@
 
           <!-- Items Table -->
           <div class="mt-6 sm:mt-8">
-            <table class="w-full text-[11px] sm:text-sm border-collapse table-fixed">
+            <table class="w-full text-[10.5px] sm:text-sm border-collapse table-fixed">
               <thead>
                 <tr class="border-t-2 border-b-2 border-slate-500 text-slate-900">
-                  <th class="py-1.5 sm:py-2 pr-1 text-left font-bold w-7 sm:w-10">NO.</th>
-                  <th class="py-1.5 sm:py-2 px-1.5 sm:px-2 text-left font-bold">DESCRIPTION</th>
-                  <th class="py-1.5 sm:py-2 px-1 text-center font-bold w-9 sm:w-14">QTY</th>
+                  <th class="py-1.5 sm:py-2 pr-1 text-left font-bold w-6 sm:w-9">NO.</th>
+                  <th class="py-1.5 sm:py-2 px-1 sm:px-2 text-left font-bold">DESCRIPTION</th>
+                  <th class="py-1.5 sm:py-2 px-0.5 text-center font-bold w-8 sm:w-12">QTY</th>
                   <th class="py-1.5 sm:py-2 px-1 text-right font-bold w-14 sm:w-20">PRICE</th>
-                  <th class="py-1.5 sm:py-2 pl-1 text-right font-bold w-16 sm:w-24">TOTAL</th>
+                  <th class="py-1.5 sm:py-2 pl-1 text-right font-bold w-14 sm:w-24">TOTAL</th>
                 </tr>
               </thead>
               <tbody id="pv-tbody"></tbody>
@@ -356,10 +320,10 @@
           <!-- Total -->
           <div class="mt-4 flex justify-end items-baseline gap-2.5 sm:gap-3">
             <span class="text-xs sm:text-sm font-bold text-slate-900">Total</span>
-            <span id="pv-total" class="min-w-[90px] sm:min-w-[110px] text-right pb-1 border-b-2 border-slate-500 font-bold text-xs sm:text-base text-slate-900">Rs. 0</span>
+            <span id="pv-total" class="min-w-[88px] sm:min-w-[110px] text-right pb-1 border-b-2 border-slate-500 font-bold text-xs sm:text-base text-slate-900 tabular-nums">&#x20B9;0</span>
           </div>
 
-          <!-- Signatory -->
+          <!-- Signatory (exact preserved image) -->
           <div class="mt-8 sm:mt-12 flex justify-end">
             <div class="text-center w-36 sm:w-44">
               <div class="text-[11px] sm:text-sm text-slate-800">For <strong class="font-bold">Cool Care</strong></div>
@@ -371,118 +335,94 @@
           </div>
         </div>
       </section>
-
     </div>
   </main>
 
   <!-- STICKY MOBILE BOTTOM BAR -->
-  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t-2 border-slate-200 px-3 py-2.5 shadow-2xl no-print">
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t-2 border-slate-200 px-3 pt-2.5 safe-bottom-bar shadow-2xl no-print">
     <div class="max-w-lg mx-auto flex items-center gap-2.5">
       <div class="min-w-0 pr-1">
         <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total</div>
-        <div id="mob-grand-total" class="text-base font-extrabold text-slate-900 truncate">Rs. 0</div>
+        <div id="mob-grand-total" class="text-base font-extrabold text-slate-900 truncate tabular-nums">&#x20B9;0</div>
       </div>
       <button id="mob-generate-btn" type="button"
-        class="flex-1 min-h-[44px] bg-blue-600 active:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-md inline-flex items-center justify-center gap-2 text-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        class="flex-1 min-h-[46px] bg-blue-600 active:bg-blue-700 disabled:bg-blue-400 text-white font-bold px-4 py-2.5 rounded-xl shadow-md inline-flex items-center justify-center gap-2 text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
         </svg>
-        Download PDF
+        <span id="mob-generate-btn-label">Download PDF</span>
       </button>
-      <button id="mob-print-btn" type="button" title="Print"
-        class="min-h-[44px] min-w-[44px] border-2 border-slate-300 bg-white active:bg-slate-50 text-slate-700 rounded-xl inline-flex items-center justify-center">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button id="mob-print-btn" type="button" aria-label="Print bill" title="Print"
+        class="min-h-[46px] min-w-[46px] border-2 border-slate-300 bg-white active:bg-slate-50 text-slate-700 rounded-xl inline-flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
         </svg>
       </button>
     </div>
   </div>
 
-  <footer class="text-center text-xs text-slate-400 py-6 pb-24 lg:pb-6">
-    <p class="flex items-center justify-center gap-2">
-      <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full inline-block pulse-dot"></span>
-      Cool Care AC Services &bull; Client-Side PDF Bill Generator
-    </p>
+  <footer class="hidden lg:block text-center text-xs text-slate-400 py-6 no-print">
+    <p>Cool Care AC Services &bull; Static PDF Bill Generator &bull; Firebase Free Spark Tier</p>
   </footer>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] text-center px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center justify-center gap-2 bg-emerald-500 text-white opacity-0 translate-y-4 pointer-events-none">
+  <div id="toast" role="status" aria-live="polite"
+    class="cc-toast has-mobile-bar px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold text-center">
     <span id="toast-msg"></span>
   </div>
 
   <script type="module">
-    const firebaseConfig = {
-      apiKey: "AIzaSyAjH542wVLJy7fVjlsgpw9I2DYRZENTr2I",
-      authDomain: "cool-care-d0475.firebaseapp.com",
-      projectId: "cool-care-d0475",
-      storageBucket: "cool-care-d0475.firebasestorage.app",
-      messagingSenderId: "835193930400",
-      appId: "1:835193930400:web:d04ed01afa041529a9ffc5",
-    };
+    import {
+      collection,
+      addDoc,
+      doc,
+      getDoc,
+      updateDoc,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, serverTimestamp }
-      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { AC_BRANDS, AC_TONNAGES, WORK_OPTIONS, COLLECTIONS } from "./js/config.js";
+    import { SIGNATURE_DATA_URI } from "./js/signature.js";
+    import { buildAndSaveBillPDF } from "./js/pdf.js";
+    import {
+      db,
+      mountAuthUI,
+      fetchRemoteLastBillNo,
+      pushRemoteLastBillNo,
+      syncPendingChanges,
+    } from "./js/firebase.js";
+    import {
+      todayISO,
+      addMonthsISO,
+      fmtSlashDate,
+      fmtLongDate,
+      fmtMoney,
+      esc,
+      getSuggestedNextBillNo,
+      setStoredLastBillNo,
+      readLocalRecords,
+      writeLocalRecords,
+      readCachedRecords,
+      writeCachedRecords,
+      setPendingOp,
+      findRecordById,
+      deriveRecordItems,
+      splitLegacyAcDetails,
+      serializeCloudDoc,
+      countPendingSyncItems,
+      createToaster,
+    } from "./js/utils.js";
 
-    let db = null;
-    const COL = "service_records";
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-    } catch (e) {
-      console.warn("Firebase init skipped:", e);
-    }
+    const showToast = createToaster("toast", "toast-msg");
 
-    const BILL_NO_KEY = "coolcare_last_bill_no";
-    const LOCAL_RECORDS_KEY = "coolcare_local_records";
-    const SIGNATURE_DATA_URI = "data:image/png;base64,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";
-
-    // Helpers
-    const todayISO = () => new Date().toISOString().split("T")[0];
-    const addMonthsISO = (baseISO, months) => {
-      const m = parseInt(months, 10);
-      if (!m || m <= 0) return "";
-      const d = baseISO ? new Date(baseISO + "T00:00:00") : new Date();
-      d.setMonth(d.getMonth() + m);
-      return d.toISOString().split("T")[0];
-    };
-    const fmtDisplayDate = (iso) => {
-      if (!iso) return "";
-      const [y, m, d] = iso.split("-");
-      return (y && m && d) ? `${d}/${m}/${y}` : iso;
-    };
-    const fmtMoney = (n) => {
-      const val = Number(n) || 0;
-      return val.toLocaleString("en-IN", { minimumFractionDigits: val % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
-    };
-    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-    // Toast
-    const toast = document.getElementById("toast");
-    const toastMsg = document.getElementById("toast-msg");
-    let toastTimer;
-    function showToast(msg, type = "success") {
-      toastMsg.textContent = msg;
-      const colors = { success: "bg-emerald-500 text-white", error: "bg-red-500 text-white", info: "bg-blue-600 text-white" };
-      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2 ${colors[type] || colors.success} transition-all duration-300`;
-      toast.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add("opacity-0", "translate-y-4", "pointer-events-none"), 3500);
-    }
-
-    // State
-    const WORK_OPTIONS = [
-      "General Water Wash / Deep Cleaning",
-      "New AC Fitting / Installation",
-      "Gas Top-up / Refilling",
-      "PCB / Motor Repair",
-      "AC Dismantling / Shifting",
-      "Copper Pipe & Insulation",
-      "Capacitor Replacement",
-      "Drain Pipe Cleaning / Service"
-    ];
-
-    let items = [{ description: "", isCustom: false, qty: 1, price: "" }];
+    // --- DOM References ---
+    const accountPillEl = document.getElementById("account-pill");
+    const formHeadingEl = document.getElementById("form-heading");
+    const editBannerEl = document.getElementById("edit-banner");
+    const editBannerTitleEl = document.getElementById("edit-banner-title");
+    const editBannerSubEl = document.getElementById("edit-banner-sub");
+    const editExitBtn = document.getElementById("edit-exit-btn");
+    const newBillBtn = document.getElementById("new-bill-btn");
 
     const billToEl = document.getElementById("bill-to");
     const customerPhoneEl = document.getElementById("customer-phone");
@@ -495,52 +435,113 @@
     const paymentStatusEl = document.getElementById("payment-status");
     const nextIntervalEl = document.getElementById("next-service-interval");
     const itemsContainer = document.getElementById("items-container");
+
     const formGrandTotalEl = document.getElementById("form-grand-total");
     const mobGrandTotalEl = document.getElementById("mob-grand-total");
-    const formPanelEl = document.getElementById("form-panel");
-    const previewPanelEl = document.getElementById("preview-panel");
-    const mobTabFormBtn = document.getElementById("mob-tab-form");
-    const mobTabPreviewBtn = document.getElementById("mob-tab-preview");
-
-    function switchMobileTab(tab) {
-      const showForm = tab === "form";
-      formPanelEl.classList.toggle("hidden", !showForm);
-      formPanelEl.classList.toggle("lg:block", true);
-      previewPanelEl.classList.toggle("hidden", showForm);
-      previewPanelEl.classList.toggle("lg:block", true);
-
-      mobTabFormBtn.className = showForm
-        ? "py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition-all"
-        : "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition-all";
-      mobTabPreviewBtn.className = !showForm
-        ? "py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition-all"
-        : "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition-all";
-    }
-
-    mobTabFormBtn.addEventListener("click", () => switchMobileTab("form"));
-    mobTabPreviewBtn.addEventListener("click", () => switchMobileTab("preview"));
-    document.getElementById("mob-generate-btn").addEventListener("click", () => generateBillPDF());
-    document.getElementById("mob-print-btn").addEventListener("click", () => window.print());
-
     const pvToEl = document.getElementById("pv-to");
     const pvNoEl = document.getElementById("pv-no");
     const pvDateEl = document.getElementById("pv-date");
     const pvTbodyEl = document.getElementById("pv-tbody");
     const pvTotalEl = document.getElementById("pv-total");
 
+    const generateBtn = document.getElementById("generate-btn");
+    const generateBtnLabel = document.getElementById("generate-btn-label");
+    const mobGenerateBtn = document.getElementById("mob-generate-btn");
+    const mobGenerateBtnLabel = document.getElementById("mob-generate-btn-label");
+
+    const formPanelEl = document.getElementById("form-panel");
+    const previewPanelEl = document.getElementById("preview-panel");
+    const mobTabFormBtn = document.getElementById("mob-tab-form");
+    const mobTabPreviewBtn = document.getElementById("mob-tab-preview");
+
+    // --- State ---
+    let items = [{ description: "", isCustom: false, qty: 1, price: "" }];
+    let editingRecordId = null;
+    let editingRecordIsLocal = false;
+    let editingPreservedDueDate = "";
+    let editBannerTitle = "";
+    let editBannerSub = "";
+    let isGenerating = false;
+    let remoteLastBillNo = "";
+    let hasEditedBillNo = false;
+    let hasAutoSyncedOnce = false;
+
+    // --- Populate static dropdowns from config ---
+    function populateSelect(selectEl, placeholder, options) {
+      selectEl.innerHTML =
+        `<option value="">${esc(placeholder)}</option>` +
+        options.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("") +
+        `<option value="__other__">Other (Enter manually)</option>`;
+    }
+
+    populateSelect(acBrandEl, "-- Select AC Brand --", AC_BRANDS);
+    populateSelect(acTonnageEl, "-- Select Tonnage --", AC_TONNAGES);
+
+    // --- Mobile tab switcher ---
+    function switchMobileTab(tab) {
+      const showForm = tab === "form";
+      formPanelEl.classList.toggle("hidden", !showForm);
+      previewPanelEl.classList.toggle("hidden", showForm);
+      mobTabFormBtn.setAttribute("aria-selected", String(showForm));
+      mobTabPreviewBtn.setAttribute("aria-selected", String(!showForm));
+
+      mobTabFormBtn.className = showForm
+        ? "min-h-[42px] py-2 px-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition-all"
+        : "min-h-[42px] py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition-all";
+      mobTabPreviewBtn.className = !showForm
+        ? "min-h-[42px] py-2 px-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition-all"
+        : "min-h-[42px] py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 transition-all";
+    }
+
+    mobTabFormBtn.addEventListener("click", () => switchMobileTab("form"));
+    mobTabPreviewBtn.addEventListener("click", () => switchMobileTab("preview"));
+
+    // --- Auth controller ---
+    const authUI = mountAuthUI({
+      showToast,
+      onStateChange: async ({ user }) => {
+        authUI.renderAccountPill(accountPillEl);
+        if (user) {
+          if (!hasAutoSyncedOnce && !editingRecordIsLocal && navigator.onLine && countPendingSyncItems() > 0) {
+            hasAutoSyncedOnce = true;
+            const res = await syncPendingChanges();
+            const total = res.syncedCreates + res.syncedOps;
+            if (total > 0) {
+              showToast(`Synced ${total} offline change${total !== 1 ? "s" : ""} to cloud.`);
+            }
+          }
+          const fetched = await fetchRemoteLastBillNo();
+          if (fetched) {
+            remoteLastBillNo = fetched;
+            if (!editingRecordId && !hasEditedBillNo) {
+              billNoEl.value = getSuggestedNextBillNo(remoteLastBillNo);
+              renderPreview();
+            }
+          }
+          // If URL requested editing a cloud record not in local cache, fetch it now
+          const editParam = new URLSearchParams(window.location.search).get("edit");
+          if (editParam && !editingRecordId) {
+            await loadEditRecordById(editParam);
+          }
+        }
+      },
+    });
+    accountPillEl.addEventListener("click", () => authUI.openModal());
+
+    // --- Helpers ---
     function getSelectOrOther(selectEl, otherEl) {
       return selectEl.value === "__other__" ? otherEl.value.trim() : selectEl.value.trim();
     }
 
     function setSelectOrOther(selectEl, otherEl, value) {
-      const val = (value || "").trim();
+      const val = String(value ?? "").trim();
       if (!val) {
         selectEl.value = "";
         otherEl.value = "";
         otherEl.classList.add("hidden");
         return;
       }
-      const hasOption = [...selectEl.options].some(opt => opt.value === val && opt.value !== "__other__");
+      const hasOption = [...selectEl.options].some((o) => o.value === val && o.value !== "__other__");
       if (hasOption) {
         selectEl.value = val;
         otherEl.value = "";
@@ -552,15 +553,54 @@
       }
     }
 
-    function getNextBillNo() {
-      const last = parseInt(localStorage.getItem(BILL_NO_KEY), 10);
-      return Number.isFinite(last) && last >= 1 ? String(last + 1) : "101";
+    function clearKeepDueOption() {
+      const keepOpt = nextIntervalEl.querySelector('option[value="keep"]');
+      if (keepOpt) keepOpt.remove();
     }
 
-    function saveBillNoCounter(val) {
-      const num = parseInt(val, 10);
-      if (Number.isFinite(num) && num >= 1) {
-        localStorage.setItem(BILL_NO_KEY, String(num));
+    function setNextDueFromISO(serviceDateISO, nextDueISO) {
+      clearKeepDueOption();
+      editingPreservedDueDate = "";
+      if (!nextDueISO) {
+        nextIntervalEl.value = "0";
+        return;
+      }
+      for (const m of ["4", "6", "12"]) {
+        if (addMonthsISO(serviceDateISO, m) === nextDueISO) {
+          nextIntervalEl.value = m;
+          return;
+        }
+      }
+      editingPreservedDueDate = nextDueISO;
+      const opt = document.createElement("option");
+      opt.value = "keep";
+      opt.textContent = `Keep: ${fmtLongDate(nextDueISO)}`;
+      nextIntervalEl.appendChild(opt);
+      nextIntervalEl.value = "keep";
+    }
+
+    function getSelectedDueDate(serviceDateISO) {
+      if (nextIntervalEl.value === "keep") return editingPreservedDueDate;
+      return addMonthsISO(serviceDateISO, nextIntervalEl.value);
+    }
+
+    function updateEditModeUI(label, subtitle) {
+      if (label !== undefined) editBannerTitle = label;
+      if (subtitle !== undefined) editBannerSub = subtitle;
+      if (editingRecordId) {
+        formHeadingEl.textContent = "Edit Service Bill";
+        editBannerTitleEl.textContent = editBannerTitle || `Editing Bill #${billNoEl.value.trim()}`;
+        editBannerSubEl.textContent = editBannerSub || "Downloading updates this record without creating a duplicate.";
+        editBannerEl.classList.remove("hidden");
+        generateBtnLabel.textContent = "Update & Download PDF";
+        mobGenerateBtnLabel.textContent = "Update PDF";
+      } else {
+        editBannerTitle = "";
+        editBannerSub = "";
+        formHeadingEl.textContent = "Generate Service Bill";
+        editBannerEl.classList.add("hidden");
+        generateBtnLabel.textContent = "Generate Bill & Download PDF";
+        mobGenerateBtnLabel.textContent = "Download PDF";
       }
     }
 
@@ -579,137 +619,90 @@
       return qty * price;
     }
 
-    function computeGrandTotal() {
-      return items.reduce((sum, item) => sum + computeRowTotal(item), 0);
+    function computeGrandTotal(list = items) {
+      return list.reduce((sum, item) => sum + computeRowTotal(item), 0);
     }
 
+    // --- Render work items with delegated listeners (zero inline JS) ---
     function renderFormItems() {
-      itemsContainer.innerHTML = items.map((item, idx) => {
-        const lineTotal = computeRowTotal(item);
-        const selectVal = item.isCustom ? "__other__" : (WORK_OPTIONS.includes(item.description) ? item.description : (item.description ? "__other__" : ""));
-        const showOther = item.isCustom || (item.description && !WORK_OPTIONS.includes(item.description));
-        return `
-          <div class="bg-slate-50/80 border-2 border-slate-300 rounded-2xl p-3 space-y-2.5" data-index="${idx}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-600">Work Item #${idx + 1}</span>
-              ${items.length > 1 ? `
-                <button type="button" onclick="window.__cc_removeItem(${idx})" class="text-xs font-semibold text-red-600 hover:text-red-700 px-2 py-0.5 rounded-lg hover:bg-red-50 transition-colors">
-                  Remove
-                </button>` : ""}
-            </div>
-            <div class="grid grid-cols-12 gap-2.5">
-              <div class="col-span-12 sm:col-span-6">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Done / Description</label>
-                <select onchange="window.__cc_selectWork(${idx}, this.value)"
-                  class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3 py-2 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
-                  <option value="" ${selectVal === "" ? "selected" : ""}>-- Select Work Done --</option>
-                  ${WORK_OPTIONS.map(opt => `<option value="${esc(opt)}" ${selectVal === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
-                  <option value="__other__" ${selectVal === "__other__" ? "selected" : ""}>Other (Enter manually)</option>
-                </select>
-                ${showOther ? `
-                  <input type="text" value="${esc(item.description)}" placeholder="Type work done..."
-                    oninput="window.__cc_updateItem(${idx}, 'description', this.value)"
-                    class="mt-2 w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-3 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />
-                ` : ""}
+      itemsContainer.innerHTML = items
+        .map((item, idx) => {
+          const lineTotal = computeRowTotal(item);
+          const selectVal = item.isCustom
+            ? "__other__"
+            : WORK_OPTIONS.includes(item.description)
+              ? item.description
+              : item.description
+                ? "__other__"
+                : "";
+          const showOther = item.isCustom || (item.description && !WORK_OPTIONS.includes(item.description));
+          return `
+            <div class="bg-slate-50/90 border-2 border-slate-200 rounded-2xl p-3 space-y-2.5" data-index="${idx}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-600">Work Item #${idx + 1}</span>
+                ${
+                  items.length > 1
+                    ? `<button type="button" data-action="remove-item" data-index="${idx}"
+                        class="text-xs font-bold text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors">
+                        Remove
+                      </button>`
+                    : ""
+                }
               </div>
-              <div class="col-span-4 sm:col-span-2">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Qty</label>
-                <input type="number" inputmode="numeric" min="1" step="1" value="${esc(item.qty)}"
-                  oninput="window.__cc_updateItem(${idx}, 'qty', this.value)"
-                  class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-2 py-2 text-base sm:text-sm text-slate-900 bg-white text-center" />
-              </div>
-              <div class="col-span-4 sm:col-span-2">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Price</label>
-                <input type="number" inputmode="decimal" min="0" step="any" value="${esc(item.price)}" placeholder="0"
-                  oninput="window.__cc_updateItem(${idx}, 'price', this.value)"
-                  class="w-full min-h-[44px] border-2 border-slate-400 hover:border-slate-500 rounded-xl px-2 py-2 text-base sm:text-sm text-slate-900 bg-white text-right placeholder-slate-400" />
-              </div>
-              <div class="col-span-4 sm:col-span-2">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Total</label>
-                <div class="w-full min-h-[44px] flex items-center justify-end border-2 border-slate-300 rounded-xl px-2 py-2 text-sm bg-slate-100 text-right font-bold text-slate-800 truncate" data-row-total="${idx}">
-                  ${fmtMoney(lineTotal)}
+              <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-12 sm:col-span-6">
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Done / Description</label>
+                  <select data-field="work-select" data-index="${idx}"
+                    class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3 py-2 text-base sm:text-sm text-slate-900 bg-white cursor-pointer">
+                    <option value="" ${selectVal === "" ? "selected" : ""}>-- Select Work Done --</option>
+                    ${WORK_OPTIONS.map((opt) => `<option value="${esc(opt)}" ${selectVal === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
+                    <option value="__other__" ${selectVal === "__other__" ? "selected" : ""}>Other (Enter manually)</option>
+                  </select>
+                  ${
+                    showOther
+                      ? `<input type="text" data-field="description" data-index="${idx}" value="${esc(item.description)}" placeholder="Type work done..."
+                          class="mt-2 w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-3 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder-slate-400" />`
+                      : ""
+                  }
+                </div>
+                <div class="col-span-4 sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Qty</label>
+                  <input type="number" inputmode="numeric" min="1" step="1" data-field="qty" data-index="${idx}" value="${esc(item.qty)}"
+                    class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-2 py-2 text-base sm:text-sm text-slate-900 bg-white text-center" />
+                </div>
+                <div class="col-span-4 sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Price (&#x20B9;)</label>
+                  <input type="number" inputmode="decimal" min="0" step="any" data-field="price" data-index="${idx}" value="${esc(item.price)}" placeholder="0"
+                    class="w-full min-h-[46px] border-2 border-slate-300 hover:border-slate-400 rounded-xl px-2 py-2 text-base sm:text-sm text-slate-900 bg-white text-right placeholder-slate-400" />
+                </div>
+                <div class="col-span-4 sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Total</label>
+                  <div class="w-full min-h-[46px] flex items-center justify-end border-2 border-slate-200 rounded-xl px-2 py-2 text-sm bg-slate-100 text-right font-bold text-slate-800 truncate tabular-nums" data-row-total="${idx}">
+                    ${fmtMoney(lineTotal)}
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>`;
-      }).join("");
+            </div>`;
+        })
+        .join("");
     }
 
-    function renderPreview() {
-      const toBase = billToEl.value.trim();
-      const phone = customerPhoneEl.value.trim();
-      pvToEl.textContent = phone && !toBase.includes(phone)
-        ? (toBase ? `${toBase}\n${phone}` : phone)
-        : toBase;
-      pvNoEl.textContent = billNoEl.value.trim();
-      pvDateEl.textContent = fmtDisplayDate(billDateEl.value);
+    itemsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest('button[data-action="remove-item"]');
+      if (!btn || items.length <= 1) return;
+      const idx = Number(btn.dataset.index);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= items.length) return;
+      items.splice(idx, 1);
+      renderFormItems();
+      renderPreview();
+    });
 
-      const acHeader = getAcHeaderText();
-      const tableEntries = [];
-      if (acHeader) {
-        tableEntries.push({ isAcHeader: true, text: acHeader });
-      }
-      items.forEach((item, idx) => {
-        const hasItem = item.description.trim() !== "" || item.price !== "";
-        if (hasItem) {
-          tableEntries.push({
-            isAcHeader: false,
-            no: idx + 1,
-            description: item.description.trim(),
-            qty: item.qty || 0,
-            price: item.price,
-            total: computeRowTotal(item)
-          });
-        }
-      });
-
-      const minRows = 8;
-      const totalRows = Math.max(minRows, tableEntries.length);
-      let rowsHtml = "";
-
-      for (let i = 0; i < totalRows; i++) {
-        const entry = tableEntries[i];
-        const borderClass = i < totalRows - 1 ? "bill-dotted-line" : "";
-
-        if (entry && entry.isAcHeader) {
-          rowsHtml += `
-            <tr class="${borderClass}">
-              <td class="py-2 pr-2 text-slate-800 align-top">&nbsp;</td>
-              <td class="py-2 px-2 font-bold text-slate-900 align-top whitespace-pre-line break-words">${esc(entry.text)}</td>
-              <td class="py-2 px-2 text-center text-slate-800 align-top">&nbsp;</td>
-              <td class="py-2 px-2 text-right text-slate-800 align-top">&nbsp;</td>
-              <td class="py-2 pl-2 text-right text-slate-900 align-top">&nbsp;</td>
-            </tr>`;
-        } else if (entry) {
-          rowsHtml += `
-            <tr class="${borderClass}">
-              <td class="py-2 pr-2 text-slate-800 align-top">${entry.no}</td>
-              <td class="py-2 px-2 text-slate-900 align-top whitespace-pre-line break-words">${esc(entry.description)}</td>
-              <td class="py-2 px-2 text-center text-slate-800 align-top">${esc(entry.qty)}</td>
-              <td class="py-2 px-2 text-right text-slate-800 align-top">${entry.price !== "" ? fmtMoney(entry.price) : "&nbsp;"}</td>
-              <td class="py-2 pl-2 text-right font-medium text-slate-900 align-top">${entry.price !== "" ? fmtMoney(entry.total) : "&nbsp;"}</td>
-            </tr>`;
-        } else {
-          rowsHtml += `
-            <tr class="${borderClass}">
-              <td class="py-2 pr-2">&nbsp;</td>
-              <td class="py-2 px-2">&nbsp;</td>
-              <td class="py-2 px-2">&nbsp;</td>
-              <td class="py-2 px-2">&nbsp;</td>
-              <td class="py-2 pl-2">&nbsp;</td>
-            </tr>`;
-        }
-      }
-
-      pvTbodyEl.innerHTML = rowsHtml;
-
-      const grand = computeGrandTotal();
-      formGrandTotalEl.textContent = `Rs. ${fmtMoney(grand)}`;
-      mobGrandTotalEl.textContent = `Rs. ${fmtMoney(grand)}`;
-      pvTotalEl.textContent = `Rs. ${fmtMoney(grand)}`;
-    }
-
-    window.__cc_selectWork = (idx, value) => {
+    itemsContainer.addEventListener("change", (e) => {
+      const el = e.target;
+      if (el.dataset.field !== "work-select") return;
+      const idx = Number(el.dataset.index);
+      const value = el.value;
+      if (!items[idx]) return;
       if (value === "__other__") {
         items[idx].isCustom = true;
         if (WORK_OPTIONS.includes(items[idx].description)) items[idx].description = "";
@@ -720,25 +713,100 @@
       renderFormItems();
       renderPreview();
       if (value === "__other__") {
-        const customInput = itemsContainer.querySelector(`[data-index="${idx}"] input[type="text"]`);
+        const customInput = itemsContainer.querySelector(`[data-index="${idx}"] input[data-field="description"]`);
         if (customInput) customInput.focus();
       }
-    };
+    });
 
-    window.__cc_updateItem = (idx, field, value) => {
-      items[idx][field] = value;
-      const totalEl = document.querySelector(`[data-row-total="${idx}"]`);
+    itemsContainer.addEventListener("input", (e) => {
+      const el = e.target;
+      const field = el.dataset.field;
+      if (!field || field === "work-select") return;
+      const idx = Number(el.dataset.index);
+      if (!items[idx]) return;
+      items[idx][field] = el.value;
+      const totalEl = itemsContainer.querySelector(`[data-row-total="${idx}"]`);
       if (totalEl) totalEl.textContent = fmtMoney(computeRowTotal(items[idx]));
       renderPreview();
-    };
+    });
 
-    window.__cc_removeItem = (idx) => {
-      if (items.length <= 1) return;
-      items.splice(idx, 1);
-      renderFormItems();
-      renderPreview();
-    };
+    // --- Live bill preview (sequential numbering matching PDF output) ---
+    function renderPreview() {
+      const toBase = billToEl.value.trim();
+      const phone = customerPhoneEl.value.trim();
+      pvToEl.textContent = phone && !toBase.includes(phone)
+        ? toBase ? `${toBase}\n${phone}` : phone
+        : toBase;
+      pvNoEl.textContent = billNoEl.value.trim();
+      pvDateEl.textContent = fmtSlashDate(billDateEl.value);
 
+      const acHeader = getAcHeaderText();
+      const tableEntries = [];
+      if (acHeader) {
+        tableEntries.push({ isAcHeader: true, text: acHeader });
+      }
+      let seq = 1;
+      items.forEach((item) => {
+        const hasItem = item.description.trim() !== "" || item.price !== "";
+        if (hasItem) {
+          tableEntries.push({
+            isAcHeader: false,
+            no: seq++,
+            description: item.description.trim(),
+            qty: item.qty || 0,
+            price: item.price,
+            total: computeRowTotal(item),
+          });
+        }
+      });
+
+      const totalRows = Math.max(8, tableEntries.length);
+      let rowsHtml = "";
+
+      for (let i = 0; i < totalRows; i++) {
+        const entry = tableEntries[i];
+        const borderClass = i < totalRows - 1 ? "bill-dotted-line" : "";
+
+        if (entry && entry.isAcHeader) {
+          rowsHtml += `
+            <tr class="${borderClass}">
+              <td class="py-2 pr-1 text-slate-800 align-top">&nbsp;</td>
+              <td class="py-2 px-1 sm:px-2 font-bold text-slate-900 align-top whitespace-pre-line break-words">${esc(entry.text)}</td>
+              <td class="py-2 px-0.5 text-center text-slate-800 align-top">&nbsp;</td>
+              <td class="py-2 px-1 text-right text-slate-800 align-top">&nbsp;</td>
+              <td class="py-2 pl-1 text-right text-slate-900 align-top">&nbsp;</td>
+            </tr>`;
+        } else if (entry) {
+          rowsHtml += `
+            <tr class="${borderClass}">
+              <td class="py-2 pr-1 text-slate-800 align-top">${entry.no}</td>
+              <td class="py-2 px-1 sm:px-2 text-slate-900 align-top whitespace-pre-line break-words">${esc(entry.description || "—")}</td>
+              <td class="py-2 px-0.5 text-center text-slate-800 align-top">${esc(entry.qty)}</td>
+              <td class="py-2 px-1 text-right text-slate-800 align-top tabular-nums">${entry.price !== "" ? fmtMoney(entry.price) : "&nbsp;"}</td>
+              <td class="py-2 pl-1 text-right font-medium text-slate-900 align-top tabular-nums">${entry.price !== "" ? fmtMoney(entry.total) : "&nbsp;"}</td>
+            </tr>`;
+        } else {
+          rowsHtml += `
+            <tr class="${borderClass}">
+              <td class="py-2 pr-1">&nbsp;</td>
+              <td class="py-2 px-1 sm:px-2">&nbsp;</td>
+              <td class="py-2 px-0.5">&nbsp;</td>
+              <td class="py-2 px-1">&nbsp;</td>
+              <td class="py-2 pl-1">&nbsp;</td>
+            </tr>`;
+        }
+      }
+
+      pvTbodyEl.innerHTML = rowsHtml;
+
+      const grand = computeGrandTotal();
+      const formatted = `₹${fmtMoney(grand)}`;
+      formGrandTotalEl.textContent = formatted;
+      mobGrandTotalEl.textContent = formatted;
+      pvTotalEl.textContent = formatted;
+    }
+
+    // --- Event bindings ---
     document.getElementById("add-row-btn").addEventListener("click", () => {
       items.push({ description: "", isCustom: false, qty: 1, price: "" });
       renderFormItems();
@@ -758,107 +826,228 @@
     bindSelectOther(acBrandEl, acBrandOtherEl);
     bindSelectOther(acTonnageEl, acTonnageOtherEl);
 
-    [billToEl, customerPhoneEl, billNoEl, billDateEl].forEach(el => {
+    billNoEl.addEventListener("input", () => {
+      hasEditedBillNo = true;
+      renderPreview();
+    });
+
+    [billToEl, customerPhoneEl, billDateEl].forEach((el) => {
       el.addEventListener("input", renderPreview);
     });
 
-    document.getElementById("reset-btn").addEventListener("click", () => {
+    function resetToNewBill(showNotice = true) {
+      editingRecordId = null;
+      editingRecordIsLocal = false;
+      hasEditedBillNo = false;
+      clearKeepDueOption();
+      editingPreservedDueDate = "";
+
       billToEl.value = "";
       customerPhoneEl.value = "";
-      billNoEl.value = getNextBillNo();
+      billNoEl.value = getSuggestedNextBillNo(remoteLastBillNo);
       billDateEl.value = todayISO();
       setSelectOrOther(acBrandEl, acBrandOtherEl, "");
       setSelectOrOther(acTonnageEl, acTonnageOtherEl, "");
       paymentStatusEl.value = "Paid";
       nextIntervalEl.value = "0";
       items = [{ description: "", isCustom: false, qty: 1, price: "" }];
+
+      // Strip ?edit=... from URL cleanly without reloading
+      if (window.location.search) {
+        window.history.replaceState({}, "", "index.html");
+      }
+
+      updateEditModeUI();
       renderFormItems();
       renderPreview();
-      showToast("Form cleared.", "info");
-    });
+      if (showNotice) showToast("Ready for a new bill.", "info");
+    }
 
-    document.getElementById("print-btn").addEventListener("click", () => {
-      window.print();
-    });
+    newBillBtn.addEventListener("click", () => resetToNewBill(true));
+    editExitBtn.addEventListener("click", () => resetToNewBill(true));
+    document.getElementById("print-btn").addEventListener("click", () => window.print());
+    document.getElementById("mob-print-btn").addEventListener("click", () => window.print());
+    mobGenerateBtn.addEventListener("click", () => generateBillPDF());
 
-    // Save service record to Firebase (with localStorage fallback if offline/rules blocked)
-    async function saveRecordForBill(validItems, grandTotal) {
-      const toLines = billToEl.value.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    // --- Populate form from an existing record ---
+    function applyRecordToForm(rec) {
+      editingRecordId = rec.id;
+      editingRecordIsLocal = Boolean(rec.isLocalOnly || String(rec.id).startsWith("local_"));
+      hasEditedBillNo = true;
+
+      billToEl.value = rec.customerAddress || rec.customerName || "";
+      customerPhoneEl.value = rec.mobileNumber || "";
+      billNoEl.value = rec.billNo || getSuggestedNextBillNo(remoteLastBillNo);
+      billDateEl.value = rec.serviceDate || todayISO();
+
+      const legacy = splitLegacyAcDetails(rec.acDetails);
+      setSelectOrOther(acBrandEl, acBrandOtherEl, rec.acBrand || legacy.brand);
+      setSelectOrOther(acTonnageEl, acTonnageOtherEl, rec.acTonnage || legacy.tonnage);
+
+      paymentStatusEl.value = rec.paymentStatus === "Pending" ? "Pending" : "Paid";
+      setNextDueFromISO(billDateEl.value, rec.nextServiceDueDate || "");
+
+      items = deriveRecordItems(rec).map((it) => ({
+        description: it.description,
+        isCustom: Boolean(it.description && !WORK_OPTIONS.includes(it.description)),
+        qty: it.qty,
+        price: it.price,
+      }));
+      if (items.length === 0) {
+        items = [{ description: "", isCustom: false, qty: 1, price: "" }];
+      }
+
+      updateEditModeUI(
+        `Editing Bill #${billNoEl.value} (${rec.customerName || "Customer"})`,
+        editingRecordIsLocal
+          ? "Local record — downloading updates it on this device."
+          : "Downloading updates this record without creating a duplicate."
+      );
+      renderFormItems();
+      renderPreview();
+    }
+
+    async function loadEditRecordById(id) {
+      const localFound = findRecordById(id);
+      if (localFound) {
+        applyRecordToForm(localFound);
+        return true;
+      }
+      if (db && authUI.getUser() && !String(id).startsWith("local_")) {
+        try {
+          const snap = await getDoc(doc(db, COLLECTIONS.records, id));
+          if (snap.exists()) {
+            applyRecordToForm(serializeCloudDoc(snap.id, snap.data()));
+            return true;
+          }
+        } catch (err) {
+          console.warn("Could not load record to edit:", err?.code || err?.message);
+        }
+      }
+      return false;
+    }
+
+    // --- Persistence (Create or Update in Firestore with honest local fallback) ---
+    function buildRecordPayload(validItems, grandTotal) {
+      const fullTo = billToEl.value.trim();
+      const toLines = fullTo.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
       const customerName = toLines[0] || "Customer";
       const brandVal = getSelectOrOther(acBrandEl, acBrandOtherEl);
       const tonnageVal = getSelectOrOther(acTonnageEl, acTonnageOtherEl);
       const acDetails = [brandVal, tonnageVal].filter(Boolean).join(" - ");
-      const workSummary = validItems.map(i => i.description.trim()).filter(Boolean).join(", ");
+      const normalizedItems = validItems.map((it) => ({
+        description: it.description.trim(),
+        qty: parseFloat(it.qty) || 1,
+        price: it.price === "" ? 0 : parseFloat(it.price) || 0,
+      }));
+      const workSummary = normalizedItems.map((i) => i.description).filter(Boolean).join(", ");
       const serviceDate = billDateEl.value || todayISO();
 
-      const recordPayload = {
+      return {
         billNo: billNoEl.value.trim(),
         customerName,
+        customerAddress: fullTo,
         mobileNumber: customerPhoneEl.value.trim(),
         acBrand: brandVal,
         acTonnage: tonnageVal,
         acDetails,
         serviceType: workSummary || "AC Service",
+        items: normalizedItems,
         billAmount: grandTotal,
         paymentStatus: paymentStatusEl.value,
         serviceDate,
-        nextServiceDueDate: addMonthsISO(serviceDate, nextIntervalEl.value),
+        nextServiceDueDate: getSelectedDueDate(serviceDate),
       };
+    }
 
-      if (db) {
+    async function saveRecordForBill(validItems, grandTotal) {
+      const payload = buildRecordPayload(validItems, grandTotal);
+      const canUseCloud = Boolean(db && authUI.getUser());
+      const isUpdate = Boolean(editingRecordId);
+
+      if (isUpdate) {
+        if (editingRecordIsLocal) {
+          const list = readLocalRecords();
+          const idx = list.findIndex((r) => r.id === editingRecordId);
+          if (idx !== -1) {
+            list[idx] = { ...list[idx], ...payload, isLocalOnly: true };
+          } else {
+            list.unshift({ ...payload, id: editingRecordId, createdAtISO: new Date().toISOString(), isLocalOnly: true });
+          }
+          writeLocalRecords(list);
+          return { synced: false, updated: true, id: editingRecordId, isLocal: true };
+        }
+
+        // Updating an existing cloud record
+        if (canUseCloud) {
+          try {
+            await updateDoc(doc(db, COLLECTIONS.records, editingRecordId), payload);
+            const cached = readCachedRecords().map((r) => (r.id === editingRecordId ? { ...r, ...payload } : r));
+            writeCachedRecords(cached);
+            setPendingOp(editingRecordId, null);
+            return { synced: true, updated: true, id: editingRecordId, isLocal: false };
+          } catch (err) {
+            console.warn("Cloud update failed, queuing locally:", err?.code || err?.message);
+          }
+        }
+        setPendingOp(editingRecordId, { type: "update", patch: payload });
+        return { synced: false, updated: true, id: editingRecordId, isLocal: false };
+      }
+
+      // Creating a brand-new record
+      if (canUseCloud) {
         try {
-          await addDoc(collection(db, COL), {
-            ...recordPayload,
+          const ref = await addDoc(collection(db, COLLECTIONS.records), {
+            ...payload,
             createdAt: serverTimestamp(),
           });
-          return { synced: true };
+          await pushRemoteLastBillNo(payload.billNo);
+          remoteLastBillNo = payload.billNo;
+          return { synced: true, updated: false, id: ref.id, isLocal: false };
         } catch (err) {
-          console.warn("Firestore save failed, storing locally:", err.code || err.message);
+          console.warn("Firestore save failed, storing locally:", err?.code || err?.message);
         }
       }
 
-      // Local fallback storage so Service Records always retains generated bills
-      try {
-        const existing = JSON.parse(localStorage.getItem(LOCAL_RECORDS_KEY) || "[]");
-        existing.unshift({
-          ...recordPayload,
-          id: "local_" + Date.now(),
-          createdAtISO: new Date().toISOString(),
-          isLocalOnly: true,
-        });
-        localStorage.setItem(LOCAL_RECORDS_KEY, JSON.stringify(existing));
-      } catch (e) {
-        console.warn("Local record save failed:", e);
+      const localId = `local_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const existing = readLocalRecords();
+      existing.unshift({
+        ...payload,
+        id: localId,
+        createdAtISO: new Date().toISOString(),
+        isLocalOnly: true,
+      });
+      writeLocalRecords(existing);
+      setStoredLastBillNo(payload.billNo);
+      return { synced: false, updated: false, id: localId, isLocal: true };
+    }
+
+    // --- Validation + PDF generation ---
+    function setBusy(busy) {
+      isGenerating = busy;
+      generateBtn.disabled = busy;
+      mobGenerateBtn.disabled = busy;
+      if (busy) {
+        generateBtnLabel.textContent = "Saving...";
+        mobGenerateBtnLabel.textContent = "Saving...";
+      } else {
+        updateEditModeUI();
       }
-      return { synced: false };
     }
 
-    // Draw vector mobile phone icon in jsPDF
-    function drawPhoneIcon(doc, x, y) {
-      doc.setDrawColor(51, 65, 85);
-      doc.setLineWidth(0.35);
-      doc.roundedRect(x, y, 2.4, 3.8, 0.4, 0.4, "S");
-      doc.line(x + 0.9, y + 3.2, x + 1.5, y + 3.2);
-    }
-
-    // Generate crisp A4 vector PDF matching the Cool Care Service Bill format
     async function generateBillPDF() {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast("PDF library failed to load. Check internet connection.", "error");
-        return;
-      }
+      if (isGenerating) return;
 
       const toBase = billToEl.value.trim();
       const phone = customerPhoneEl.value.trim();
       const toText = phone && !toBase.includes(phone)
-        ? (toBase ? `${toBase}\n${phone}` : phone)
+        ? toBase ? `${toBase}\n${phone}` : phone
         : toBase;
       const billNo = billNoEl.value.trim();
-      const billDate = fmtDisplayDate(billDateEl.value);
+      const billDateISO = billDateEl.value || todayISO();
       const brand = getSelectOrOther(acBrandEl, acBrandOtherEl);
       const tonnage = getSelectOrOther(acTonnageEl, acTonnageOtherEl);
       const acHeader = getAcHeaderText();
-      const validItems = items.filter(it => it.description.trim() !== "" || (parseFloat(it.price) || 0) > 0);
 
       if (!toText) {
         switchMobileTab("form");
@@ -879,231 +1068,82 @@
         else (acTonnageEl.value === "__other__" ? acTonnageOtherEl : acTonnageEl).focus();
         return;
       }
+
+      // Validate rows: skip completely blank rows, flag price-without-description or negative values
+      const validItems = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const desc = it.description.trim();
+        const rawPrice = String(it.price ?? "").trim();
+        const qtyVal = parseFloat(it.qty);
+        const priceVal = rawPrice === "" ? 0 : parseFloat(rawPrice);
+
+        if (!desc && rawPrice === "") continue;
+        if (!desc) {
+          switchMobileTab("form");
+          showToast(`Work Item #${i + 1}: please select or enter a description.`, "error");
+          return;
+        }
+        if (!Number.isFinite(qtyVal) || qtyVal <= 0) {
+          switchMobileTab("form");
+          showToast(`Work Item #${i + 1}: quantity must be at least 1.`, "error");
+          return;
+        }
+        if (!Number.isFinite(priceVal) || priceVal < 0) {
+          switchMobileTab("form");
+          showToast(`Work Item #${i + 1}: price cannot be negative.`, "error");
+          return;
+        }
+        validItems.push(it);
+      }
+
       if (validItems.length === 0) {
         switchMobileTab("form");
         showToast("Please add at least one work item.", "error");
         return;
       }
 
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const grandTotal = computeGrandTotal(validItems);
+      setBusy(true);
+      try {
+        // Generate PDF first so we never write a phantom record if jsPDF failed to load
+        buildAndSaveBillPDF({ toText, billNo, billDateISO, acHeader, validItems, grandTotal });
 
-      const pageW = 210;
-      const pageH = 297;
-      const marginX = 18;
-      const contentW = pageW - marginX * 2; // 174mm
-      const rightX = marginX + contentW;    // 192mm
-      const navy = [36, 52, 102];
-      const dark = [17, 24, 39];
-      const slate = [71, 85, 105];
-      const dotColor = [148, 163, 184];
+        const result = await saveRecordForBill(validItems, grandTotal);
 
-      // --- HEADER ---
-      doc.setTextColor(...navy);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(30);
-      doc.text("Cool Care", marginX, 27);
+        // Lock current form onto the saved record ID to prevent accidental duplicates on re-tap
+        editingRecordId = result.id;
+        editingRecordIsLocal = result.isLocal;
+        hasEditedBillNo = true;
+        updateEditModeUI(
+          `Saved as Bill #${billNo}`,
+          result.synced
+            ? "Backed up to cloud. Tap 'New Bill' for the next customer."
+            : "Saved on this device only. Sign in to sync to cloud."
+        );
 
-      doc.setTextColor(...dark);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.text("32, Annadurai Street, Nadarmedu, Erode - 638 001.", marginX, 34);
-
-      // Right header: SERVICE BILL + phone numbers
-      doc.setTextColor(...navy);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text("SERVICE", 148, 22, { align: "center" });
-      doc.text("BILL", 148, 27, { align: "center" });
-
-      doc.setTextColor(...dark);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      drawPhoneIcon(doc, 162, 18.6);
-      doc.text("98432 13070", 166.5, 21.8);
-      drawPhoneIcon(doc, 162, 24.1);
-      doc.text("95854 04011", 166.5, 27.3);
-
-      // --- TO / NO / DATE ---
-      let y = 52;
-      doc.setTextColor(...dark);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(11);
-      doc.text("To", marginX, y);
-
-      // Right side: No. & Date
-      doc.text("No.", 142, y);
-      doc.setLineDashPattern([0.6, 1.0], 0);
-      doc.setDrawColor(...dotColor);
-      doc.setLineWidth(0.35);
-      doc.line(151, y + 1.2, rightX, y + 1.2);
-      doc.setFont("helvetica", "bold");
-      doc.text(billNo, 152, y);
-
-      doc.setFont("helvetica", "normal");
-      doc.text("Date", 142, y + 10);
-      doc.line(153, y + 11.2, rightX, y + 11.2);
-      doc.text(billDate, 154, y + 10);
-
-      // Left side: To lines with dotted underlines
-      const toLines = doc.splitTextToSize(toText, 96);
-      const minToLines = Math.max(1, toLines.length);
-      let toY = y + 9;
-      for (let i = 0; i < minToLines; i++) {
-        if (toLines[i]) {
-          doc.setFont("helvetica", "bold");
-          doc.text(toLines[i], marginX, toY);
+        if (result.synced) {
+          showToast(
+            result.updated
+              ? `Bill #${billNo} updated & PDF downloaded!`
+              : `Bill #${billNo} downloaded & saved to cloud!`,
+            "success"
+          );
+        } else {
+          showToast(
+            result.updated
+              ? `Bill #${billNo} downloaded — update queued locally (will sync when signed in).`
+              : `Bill #${billNo} downloaded & saved locally (sign in to sync).`,
+            "warning",
+            4500
+          );
         }
-        doc.setLineDashPattern([0.6, 1.0], 0);
-        doc.setDrawColor(...dotColor);
-        doc.line(marginX, toY + 1.5, 118, toY + 1.5);
-        toY += 7.5;
+      } catch (err) {
+        console.error("Bill generation error:", err);
+        showToast(err?.message || "Failed to generate PDF.", "error");
+      } finally {
+        setBusy(false);
       }
-
-      // --- TABLE HEADER ---
-      y = Math.max(toY + 12, y + 26);
-
-      const colNoX = marginX;           // 18
-      const colDescX = marginX + 14;    // 32
-      const colDescW = 86;              // 32..118
-      const colQtyCenter = 128;
-      const colPriceRight = 162;
-      const colTotalRight = rightX;     // 192
-
-      doc.setLineDashPattern([], 0);
-      doc.setDrawColor(...slate);
-      doc.setLineWidth(0.5);
-      doc.line(marginX, y, rightX, y);
-
-      y += 6.5;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.5);
-      doc.setTextColor(...dark);
-      doc.text("NO.", colNoX, y);
-      doc.text("DESCRIPTION", colDescX, y);
-      doc.text("QTY", colQtyCenter, y, { align: "center" });
-      doc.text("PRICE", colPriceRight, y, { align: "right" });
-      doc.text("TOTAL", colTotalRight, y, { align: "right" });
-
-      y += 3;
-      doc.line(marginX, y, rightX, y);
-
-      // --- TABLE ROWS (1st row: AC Brand & Tonnage, then Work Done items) ---
-      const rowHeight = 10;
-      const pdfRows = [];
-      if (acHeader) {
-        pdfRows.push({ isAcHeader: true, text: acHeader });
-      }
-      validItems.forEach((item, idx) => {
-        pdfRows.push({
-          isAcHeader: false,
-          no: idx + 1,
-          description: item.description.trim() || "-",
-          qty: item.qty,
-          price: item.price
-        });
-      });
-
-      const minRows = 8;
-      const totalRows = Math.max(minRows, pdfRows.length);
-
-      doc.setFontSize(10.5);
-
-      for (let i = 0; i < totalRows; i++) {
-        const entry = pdfRows[i];
-        const descText = entry ? (entry.isAcHeader ? entry.text : entry.description) : "";
-        const descLines = entry ? doc.splitTextToSize(descText, colDescW) : [""];
-        const blockH = Math.max(rowHeight, descLines.length * 5.2 + 4.5);
-
-        if (y + blockH > pageH - 55) {
-          doc.setLineDashPattern([], 0);
-          doc.setDrawColor(...slate);
-          doc.line(marginX, y, rightX, y);
-          doc.addPage();
-          y = 24;
-          doc.line(marginX, y, rightX, y);
-        }
-
-        const textY = y + 6.5;
-        if (entry && entry.isAcHeader) {
-          doc.setTextColor(...dark);
-          doc.setFont("helvetica", "bold");
-          doc.text(descLines, colDescX, textY);
-        } else if (entry) {
-          const qtyVal = parseFloat(entry.qty) || 0;
-          const priceVal = parseFloat(entry.price) || 0;
-          const lineTotal = qtyVal * priceVal;
-
-          doc.setTextColor(...dark);
-          doc.setFont("helvetica", "normal");
-          doc.text(String(entry.no), colNoX + 1, textY);
-          doc.text(descLines, colDescX, textY);
-          doc.text(String(qtyVal), colQtyCenter, textY, { align: "center" });
-          doc.text(entry.price !== "" ? fmtMoney(priceVal) : "", colPriceRight, textY, { align: "right" });
-          doc.text(entry.price !== "" ? fmtMoney(lineTotal) : "", colTotalRight, textY, { align: "right" });
-        }
-
-        y += blockH;
-
-        if (i < totalRows - 1) {
-          doc.setLineDashPattern([0.6, 1.0], 0);
-          doc.setDrawColor(...dotColor);
-          doc.setLineWidth(0.35);
-          doc.line(marginX, y, rightX, y);
-        }
-      }
-
-      // Bottom solid rule of table
-      doc.setLineDashPattern([], 0);
-      doc.setDrawColor(...slate);
-      doc.setLineWidth(0.5);
-      doc.line(marginX, y, rightX, y);
-
-      // --- GRAND TOTAL ---
-      y += 10;
-      const grandTotal = validItems.reduce((sum, it) => sum + ((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0)), 0);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.setTextColor(...dark);
-      doc.text("Total", 150, y, { align: "right" });
-      doc.text(`Rs. ${fmtMoney(grandTotal)}`, rightX, y, { align: "right" });
-
-      doc.setLineWidth(0.45);
-      doc.line(156, y + 2.2, rightX, y + 2.2);
-
-      // --- SIGNATORY FOOTER ---
-      if (y + 62 > pageH) {
-        doc.addPage();
-        y = 24;
-      }
-      const sigY = Math.max(y + 32, 246);
-      const sigCenter = rightX - 22;
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10.5);
-      doc.text("For ", sigCenter - 10, sigY);
-      doc.setFont("helvetica", "bold");
-      doc.text("Cool Care", sigCenter - 3, sigY);
-
-      const sigImgW = 22;
-      const sigImgH = 10.08;
-      doc.addImage(SIGNATURE_DATA_URI, "PNG", sigCenter - sigImgW / 2, sigY + 7.2, sigImgW, sigImgH);
-
-      doc.setDrawColor(...slate);
-      doc.setLineWidth(0.4);
-      doc.line(rightX - 44, sigY + 18, rightX, sigY + 18);
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.text("Authorised Signatory", sigCenter, sigY + 23, { align: "center" });
-
-      // Trigger PDF download immediately
-      const safeBillNo = billNo.replace(/[\\/:*?"<>|]/g, "-").trim();
-      doc.save(`Cool Care bill no ${safeBillNo}.pdf`);
-
-      saveBillNoCounter(billNo);
-      await saveRecordForBill(validItems, grandTotal);
-      showToast(`Bill #${billNo} downloaded as PDF!`);
     }
 
     document.getElementById("bill-form").addEventListener("submit", (e) => {
@@ -1111,26 +1151,31 @@
       generateBillPDF();
     });
 
-    // Initialize defaults & optional query param prefill (from records.html)
-    (function init() {
+    // --- Init defaults & optional ?edit=<id> or legacy query prefill ---
+    (async function init() {
       const pvSigEl = document.getElementById("pv-signature");
       if (pvSigEl) pvSigEl.src = SIGNATURE_DATA_URI;
 
+      billNoEl.value = getSuggestedNextBillNo();
+      billDateEl.value = todayISO();
+
       const params = new URLSearchParams(window.location.search);
-      billNoEl.value = getNextBillNo();
-      billDateEl.value = params.get("date") || todayISO();
+      const editId = params.get("edit");
+      if (editId) {
+        const loaded = await loadEditRecordById(editId);
+        if (loaded) return;
+      }
 
-      const preTo = params.get("to");
-      if (preTo) billToEl.value = preTo;
-
-      const prePhone = params.get("phone");
-      if (prePhone) customerPhoneEl.value = prePhone;
-
-      const preBrand = params.get("brand");
-      if (preBrand) setSelectOrOther(acBrandEl, acBrandOtherEl, preBrand);
-
-      const preTonnage = params.get("tonnage");
-      if (preTonnage) setSelectOrOther(acTonnageEl, acTonnageOtherEl, preTonnage);
+      // Legacy prefill parameters (if opened from old links/bookmarks)
+      if (params.get("date")) billDateEl.value = params.get("date");
+      if (params.get("to")) billToEl.value = params.get("to");
+      if (params.get("phone")) customerPhoneEl.value = params.get("phone");
+      if (params.get("billNo")) {
+        billNoEl.value = params.get("billNo");
+        hasEditedBillNo = true;
+      }
+      if (params.get("brand")) setSelectOrOther(acBrandEl, acBrandOtherEl, params.get("brand"));
+      if (params.get("tonnage")) setSelectOrOther(acTonnageEl, acTonnageOtherEl, params.get("tonnage"));
 
       const preDesc = params.get("desc");
       const prePrice = params.get("price");
@@ -1140,7 +1185,7 @@
           description: descStr,
           isCustom: Boolean(descStr && !WORK_OPTIONS.includes(descStr)),
           qty: 1,
-          price: prePrice || ""
+          price: prePrice || "",
         }];
       }
 

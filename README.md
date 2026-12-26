@@ -1,133 +1,138 @@
-# ❄️ Cool Care — AC Service Dashboard
+# Cool Care — AC Service Billing & Records
 
-A production-ready, mobile-responsive web dashboard for **Cool Care AC Service & Installation**.  
-Built as a zero-backend static SPA — just Firebase Firestore + a single HTML file, hostable on **GitHub Pages**.
-
----
-
-## 🚀 Quick Start
-
-### 1. Set Up Firebase
-
-1. Go to [Firebase Console](https://console.firebase.google.com/) and create a new project.
-2. In the project, click **"Firestore Database"** → **Create database** → choose **Production mode** (or **Test mode** for development).
-3. Go to **Project Settings** → **Your Apps** → click **`</>`** (Web) → register an app.
-4. Copy your **SDK config** snippet.
-
-### 2. Paste Your Config
-
-Open `index.html` and find the clearly marked `firebaseConfig` block near the bottom of the file:
-
-```js
-// 🔥 FIREBASE CONFIGURATION
-const firebaseConfig = {
-  apiKey:            "YOUR_API_KEY",
-  authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId:         "YOUR_PROJECT_ID",
-  storageBucket:     "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId:             "YOUR_APP_ID",
-};
-```
-
-Replace every `YOUR_*` placeholder with your actual values.
-
-### 3. Set Firestore Security Rules
-
-In Firebase Console → Firestore → **Rules**, paste:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /service_records/{docId} {
-      // Adjust these rules before going to production!
-      allow read, write: if true;  // ⚠️ Open for development only
-    }
-  }
-}
-```
-
-> **For production**, lock rules to authenticated users or a specific IP range.
-
-### 4. Run Locally
-
-Simply open `index.html` in your browser — or use a local server:
-
-```bash
-npx serve .
-# or
-python -m http.server 8080
-```
+A **zero-cost, zero-build static web app** for **Cool Care AC Service & Installation** (hosted on **GitHub Pages** and backed by the **Firebase Spark Free Tier**).
 
 ---
 
-## 🌐 Deploy to GitHub Pages
+## Free Tier Guarantee (No Paid Plans Needed)
 
-1. Push this folder to a GitHub repository.
-2. Go to **Settings → Pages** → Source: **Deploy from branch** → `main` / `root`.
-3. Your dashboard will be live at `https://<username>.github.io/<repo-name>/`.
+Everything runs 100% on free services:
 
-> No build step required — it's pure HTML + CDN assets.
+| Service | Plan | Usage |
+|---|---|---|
+| **GitHub Pages** | Free | Static HTML / CSS / ES modules (no build step) |
+| **Firebase Authentication** | Spark (Free) | Single owner Email/Password sign-in (50,000 MAU free) |
+| **Cloud Firestore** | Spark (Free) | `service_records` + `counters/billing` (50k reads / 20k writes / 20k deletes per day, 1 GiB storage) |
 
----
-
-## ✨ Features
-
-| Feature | Details |
-|---|---|
-| **Real-time sync** | `onSnapshot` listener — updates instantly across all devices |
-| **Service entry form** | 8 fields, auto-dates (today + 90 days), required validation |
-| **Desktop table** | 8 columns, sortable, truncated AC details with tooltip |
-| **Mobile cards** | Left-border overdue highlight, full touch targets |
-| **Payment toggle** | Click badge → instantly toggles Paid ↔ Pending in Firestore |
-| **Service due alerts** | ⚠️ badge + red row highlight for any overdue records |
-| **Delete confirmation** | Modal dialog before removing from Firestore |
-| **WhatsApp reminder** | Pre-filled message with customer name + next service date |
-| **Direct call link** | `tel:` links on every record |
-| **Search** | Instant filter by customer name or phone |
-| **Filter tabs** | All / Pending Bills / Service Due Now |
-| **Stats bar** | Total, Pending count, Due count, Revenue collected |
-| **Toast notifications** | Success / error / info feedback for every action |
-| **Mobile form toggle** | "New Entry" button shows/hides form on mobile |
+No Cloud Functions, no Firebase Storage, and no Blaze billing account required.
 
 ---
 
-## 📁 File Structure
+## File Structure
 
 ```
 Cool Care/
-├── index.html   ← Entire app (HTML + CSS + JS + Firebase)
-└── README.md    ← This file
+├── index.html        # Generate / Edit Service Bill + Live A4 Preview + PDF Download
+├── records.html      # Real-time Service Records dashboard (search, sort, filter, actions)
+├── bill.html         # Legacy redirect to index.html (preserves query string & hash)
+├── firestore.rules   # Copy-paste owner-only Firestore Security Rules
+├── css/
+│   └── styles.css    # Shared mobile-first styles, safe-area padding, print & toast CSS
+├── js/
+│   ├── config.js     # Firebase config, business info, dropdown options, storage keys
+│   ├── utils.js      # IST-safe dates, escaping, formatting, bill counter, merge/sort helpers
+│   ├── firebase.js   # Firebase init, Auth modal (with Use Offline), sync queue engine
+│   ├── pdf.js        # A4 vector PDF generator (jsPDF 2.5.1, multi-page headers)
+│   └── signature.js  # Preserved authorised signatory PNG data URI
+└── README.md
 ```
 
 ---
 
-## 🔧 Firestore Collection Schema
+## One-Time Firebase Setup (Owner-Only Security)
 
-Collection: `service_records`
+1. Open [Firebase Console](https://console.firebase.google.com/) and select your project (`cool-care-d0475`, or your own project).
+2. **Enable Email/Password Sign-In:**
+   - Go to **Authentication → Sign-in method → Email/Password** → turn **Enable** on → **Save**.
+   - Under **Authentication → Settings → User actions**, you can uncheck **Enable create (sign-up)** so strangers cannot create accounts.
+3. **Create Your Owner Account:**
+   - Go to **Authentication → Users → Add user**.
+   - Enter your email and a strong password.
+   - Copy the generated **User UID**.
+4. **Lock Down Firestore Rules:**
+   - Go to **Firestore Database → Rules**.
+   - Paste the contents of [`firestore.rules`](firestore.rules).
+   - Replace `REPLACE_WITH_OWNER_UID` with the UID you copied (or use the commented email rule).
+   - Click **Publish**.
+5. **Update Config (only if using a different Firebase project):**
+   - Edit `FIREBASE_CONFIG` in [`js/config.js`](js/config.js).
+
+> **Before completing Auth setup (or without internet):** tap **Use Offline (Local Bills Only)** in the sign-in dialog. You can immediately create bills, download PDFs, and print. Bills and edits stay safely in the browser and automatically offer **Sync Now** after you sign in.
+
+---
+
+## Features
+
+- **Generate & Edit Bills (`index.html`):**
+  - Mobile-first **Fill Bill / Preview Bill** tabs with sticky bottom total + Download PDF bar.
+  - Safe-area padding (`viewport-fit=cover`) and `16px` mobile inputs to avoid iOS auto-zoom.
+  - AC brand & tonnage dropdowns with manual `"Other"` inputs.
+  - Multiple work-item rows with sequential preview & PDF numbering.
+  - Exact A4 vector PDF download (`Cool Care bill no <billNo>.pdf`) with repeated headers on multi-page bills.
+  - **Duplicate protection:** disables Download while saving, tracks the newly saved record so fixing a typo updates that bill instead of creating a duplicate, and lets you tap **+ New Bill** for the next customer.
+  - Cross-device bill counter (`counters/billing`) with `localStorage` fallback and prefix support (e.g., `CC-101` → `CC-102`).
+  - Default **Next Service Due** is `No Reminder`; existing custom reminder dates are preserved when editing.
+- **Service Records (`records.html`):**
+  - Real-time Firestore sync (with live unordered listener fallback) + offline caching.
+  - Pending-sync queue & delete tombstones so offline payment toggles/deletes persist across reloads and sync when back online.
+  - Search by name, address, phone, AC details, work done, or bill number.
+  - Filter tabs (`All` / `Pending` / `Due`) and sort selector (`Newest First`, `Oldest First`, `Service Date`, `Highest Amount`, `Name A–Z`).
+  - One-tap **Paid / Pending** toggle, **Bill** (opens `index.html?edit=<id>` with full line-item breakdown), **Call**, **WhatsApp** (smart Indian phone normalization & reminder vs. thank-you message when no reminder date is set), and **Delete** confirmation sheet.
+
+---
+
+## Local Testing
+
+Because ES modules (`type="module"`) are blocked on `file://` in most browsers, serve the folder locally:
+
+```bash
+python -m http.server 8080
+# or
+npx serve .
+```
+
+Then open `http://localhost:8080`.
+
+---
+
+## Deploy to GitHub Pages
+
+1. Push the repository to GitHub (`main` branch).
+2. Go to **Settings → Pages → Build and deployment**:
+   - Source: **Deploy from a branch**
+   - Branch: `main` / `/ (root)`
+3. Your site is live at `https://<username>.github.io/<repo-name>/`.
+
+---
+
+## Firestore Schema
+
+**Collection: `service_records`**
 
 | Field | Type | Description |
 |---|---|---|
-| `customerName` | string | Customer full name |
-| `mobileNumber` | string | Phone number (digits only) |
-| `acDetails` | string | AC unit description |
-| `serviceType` | string | Type of service performed |
-| `billAmount` | number | Bill in INR |
+| `billNo` | string | Bill number (e.g., `"101"` or `"CC-101"`) |
+| `customerName` | string | First line of the `To` field |
+| `customerAddress` | string | Full multi-line `To` field |
+| `mobileNumber` | string | Customer phone number |
+| `acBrand` | string | AC brand name |
+| `acTonnage` | string | AC tonnage / type |
+| `acDetails` | string | Combined `"Brand - Tonnage"` string |
+| `serviceType` | string | Comma-joined work summary (for search & legacy records) |
+| `items` | array | Line items: `[{ description, qty, price }]` |
+| `billAmount` | number | Grand total in INR |
 | `paymentStatus` | string | `"Paid"` or `"Pending"` |
-| `serviceDate` | string | ISO date (YYYY-MM-DD) |
-| `nextServiceDueDate` | string | ISO date (YYYY-MM-DD) |
+| `serviceDate` | string | Local ISO date (`YYYY-MM-DD`) |
+| `nextServiceDueDate` | string | Local ISO date (`YYYY-MM-DD`) or `""` |
 | `createdAt` | timestamp | Firestore server timestamp |
 
----
-
-## 🛡️ Security Notes
-
-- **Never commit** real Firebase API keys to a public repository. Consider using environment variables if you add a build step.
-- Lock Firestore rules to authenticated users before going live with real customer data.
-- The WhatsApp link uses `wa.me/91{phone}` (India country code +91) — update if serving a different country.
+**Document: `counters/billing`** — `{ lastBillNo: string, updatedAt: timestamp }`
 
 ---
 
-*Built with ❤️ for Cool Care AC Services*
+## Security Notes
 
+- **Firebase web config (`apiKey`, etc.)** in `js/config.js` is a public project identifier—actual security comes from **Firebase Auth + `firestore.rules`**. Never leave `allow read, write: if true;` in production.
+- **Authorised signature image** (`js/signature.js`) is intentionally kept inside the static app per project requirements so PDFs work identically offline and online. If your GitHub repository or Pages URL is public, anyone can view that image asset.
+- **Currency display:** HTML pages show `₹`, while generated PDFs use `Rs.` because jsPDF's built-in Helvetica font does not include the `₹` glyph.
+- **Tailwind Play CDN** is kept to preserve a zero-build static deployment for GitHub Pages.

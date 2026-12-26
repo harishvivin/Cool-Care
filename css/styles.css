@@ -1,0 +1,185 @@
+/* Cool Care — Shared Styles (zero-build static CSS) */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.gradient-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #1d4ed8 100%);
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  border-color: #3b82f6;
+}
+
+.nav-tab {
+  transition: background 0.18s ease, color 0.18s ease;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.nav-tab.active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.nav-tab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.pulse-dot {
+  animation: pulse-green 2s infinite;
+}
+
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.4); }
+}
+
+/* Safe-area padding helpers for mobile gesture bars */
+.safe-bottom-bar {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+
+.safe-page-bottom {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .safe-page-bottom {
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Toast notifications (responsive position never overwritten by JS) */
+.cc-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: min(92vw, 28rem);
+  transform: translate(-50%, 1rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  background-color: #10b981;
+  color: #ffffff;
+}
+
+.cc-toast.has-mobile-bar {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .cc-toast.has-mobile-bar {
+    bottom: 1.5rem;
+  }
+}
+
+.cc-toast[data-type="error"] { background-color: #ef4444; }
+.cc-toast[data-type="info"] { background-color: #2563eb; }
+.cc-toast[data-type="warning"] { background-color: #d97706; }
+
+.cc-toast.toast-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+/* Records table & badges */
+.payment-badge {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.payment-badge:active {
+  transform: scale(0.93);
+}
+
+.filter-btn {
+  transition: all 0.18s ease;
+}
+
+.row-overdue {
+  background-color: #fff5f5;
+}
+
+.row-overdue:hover {
+  background-color: #fee2e2 !important;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 99px;
+}
+
+/* Bill preview styling matching the Cool Care template */
+.bill-sheet {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  color: #111827;
+  background: #ffffff;
+}
+
+.bill-navy {
+  color: #243466;
+}
+
+.bill-dotted-line {
+  border-bottom: 1.5px dotted #94a3b8;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+  }
+  header,
+  footer,
+  #form-panel,
+  #toast,
+  #cc-auth-overlay,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #preview-panel {
+    display: block !important;
+    width: 100% !important;
+  }
+  .bill-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 12mm !important;
+  }
+}
