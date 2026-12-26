@@ -25,7 +25,10 @@ Cool Care/
 ├── index.html        # Generate / Edit Service Bill + Live A4 Preview + PDF Download
 ├── records.html      # Real-time Service Records dashboard (search, sort, filter, actions)
 ├── bill.html         # Legacy redirect to index.html (preserves query string & hash)
+├── manifest.json     # PWA web app manifest (standalone full-screen install)
+├── sw.js             # Lightweight service worker (GitHub Pages subpath-safe offline shell)
 ├── firestore.rules   # Copy-paste owner-only Firestore Security Rules
+├── icons/            # PNG app icons (192, 512, maskable 512, apple-touch-icon 180)
 ├── css/
 │   └── styles.css    # Shared mobile-first styles, safe-area padding, print & toast CSS
 ├── js/
@@ -33,6 +36,7 @@ Cool Care/
 │   ├── utils.js      # IST-safe dates, escaping, formatting, bill counter, merge/sort helpers
 │   ├── firebase.js   # Firebase init, Auth modal (with Use Offline), sync queue engine
 │   ├── pdf.js        # A4 vector PDF generator (jsPDF 2.5.1, multi-page headers)
+│   ├── pwa.js        # Service worker registration & Android Install App banner
 │   └── signature.js  # Preserved authorised signatory PNG data URI
 └── README.md
 ```
@@ -78,6 +82,15 @@ Cool Care/
   - Search by name, address, phone, AC details, work done, or bill number.
   - Filter tabs (`All` / `Pending` / `Due`) and sort selector (`Newest First`, `Oldest First`, `Service Date`, `Highest Amount`, `Name A–Z`).
   - One-tap **Paid / Pending** toggle, **Bill** (opens `index.html?edit=<id>` with full line-item breakdown), **Call**, **WhatsApp** (smart Indian phone normalization & reminder vs. thank-you message when no reminder date is set), and **Delete** confirmation sheet.
+
+---
+
+## Install as a Phone App (Free — No Play Store Needed)
+
+This site is a **Progressive Web App (PWA)** configured for GitHub Pages subpaths:
+
+- **Android (Chrome):** Open your GitHub Pages link → tap **Install** on the Cool Care banner (or `⋮` menu → **Install app** / **Add to Home screen**). It installs as a standalone full-screen app with its own icon and updates automatically whenever you push to GitHub.
+- **iPhone (Safari):** Open the link → tap **Share** → **Add to Home Screen**.
 
 ---
 

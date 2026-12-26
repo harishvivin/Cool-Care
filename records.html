@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cool Care" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <title>Cool Care – Service Records</title>
   <meta name="description" content="Cool Care AC Service – View and manage all service records in real time." />
   <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='16' y1='5' x2='16' y2='27'/%3E%3Cline x1='5' y1='16' x2='27' y2='16'/%3E%3Cline x1='8.2' y1='8.2' x2='23.8' y2='23.8'/%3E%3Cline x1='8.2' y1='23.8' x2='23.8' y2='8.2'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3C/svg%3E" />
@@ -83,6 +89,25 @@
 
   <!-- MAIN -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- Optional Android Install App Banner (shown only when installable & not standalone) -->
+    <div id="pwa-install-banner" class="hidden bg-slate-900 text-white rounded-2xl px-3.5 py-3 shadow-md flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./icons/icon-192.png" alt="Cool Care" class="w-9 h-9 rounded-xl flex-shrink-0" />
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold leading-tight truncate">Install Cool Care App</div>
+          <div class="text-[11px] text-slate-300 truncate">Opens full-screen from your home screen</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button id="pwa-install-btn" type="button"
+          class="min-h-[38px] bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition-all">
+          Install
+        </button>
+        <button id="pwa-install-dismiss" type="button" aria-label="Dismiss install banner"
+          class="w-8 h-8 rounded-lg text-slate-300 hover:bg-white/10 flex items-center justify-center text-lg leading-none">&times;</button>
+      </div>
+    </div>
 
     <!-- Status notice banner (shown if cloud access fails) -->
     <div id="sync-banner" class="hidden bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-start justify-between gap-3">
@@ -277,6 +302,7 @@
 
     import { COLLECTIONS } from "./js/config.js";
     import { db, mountAuthUI, syncPendingChanges } from "./js/firebase.js";
+    import { initPWA } from "./js/pwa.js";
     import {
       isOverdue,
       fmtLongDate,
@@ -297,6 +323,7 @@
     } from "./js/utils.js";
 
     const showToast = createToaster("toast", "toast-msg");
+    initPWA({ showToast });
 
     // --- DOM References ---
     const accountPillEl = document.getElementById("account-pill");
